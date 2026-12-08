@@ -1,0 +1,9 @@
+# Utilisé seulement si la racine du domaine pointe sur ce dossier et non sur public/ :
+# toutes les requêtes sont renvoyées vers public/, le code (src/, templates/) reste inaccessible.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
