@@ -54,6 +54,9 @@ function db(): PDO
             db_seed_post_categories($pdo);
             db_seed_products($pdo);
         },
+        4 => function (PDO $pdo) { // création cachée : visible seulement avec le lien direct (commande personnalisée, test)
+            $pdo->exec('ALTER TABLE products ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0');
+        },
     ];
     foreach ($migrations as $target => $migrate) {
         if ($version < $target) {

@@ -22,6 +22,7 @@
                 <a class="post-row-title" href="/admin/boutique/<?= (int) $p['id'] ?>/"><?= e($p['name']) ?></a>
                 <p class="meta">
                     <span class="badge badge-<?= e($p['status']) ?>"><?= $p['status'] === 'published' ? 'En ligne' : 'Brouillon' ?></span>
+                    <?= $p['hidden'] ? '<span class="badge badge-scheduled">Cachée</span>' : '' ?>
                     <strong><?= e(price_fr($p['price'])) ?></strong> · <?= e(STOCK_LABELS[$p['stock']]) ?>
                     <?= $p['categories'] ? ' · ' . e(implode(', ', array_map(fn ($c) => PRODUCT_CATEGORIES[$c][0] ?? $c, $p['categories']))) : '' ?>
                 </p>

@@ -2,7 +2,7 @@
 // Boutique : toutes les créations ou une catégorie.
 $category = $page['category'] ?? null;
 try {
-    $products = $category ? products_in_category($category) : published_products();
+    $products = $category ? products_in_category($category) : listed_products();
 } catch (Throwable) {
     $products = [];
 }

@@ -77,7 +77,7 @@ function admin_product_edit(?int $id): void
     $product = $row ? product_from_row($row) + ['status' => $row['status']] : [
         'id' => null, 'slug' => '', 'name' => '', 'price' => null, 'regular_price' => null, 'stock' => 'instock',
         'categories' => [], 'creator' => '', 'images' => [], 'short' => '', 'body' => '', 'title' => '', 'description' => '',
-        'status' => 'draft', 'old_urls' => [],
+        'status' => 'draft', 'old_urls' => [], 'hidden' => false,
     ];
     $errors = [];
 
@@ -98,6 +98,7 @@ function admin_product_edit(?int $id): void
             'title'         => clean_line((string) ($_POST['title'] ?? ''), 120),
             'description'   => clean_line((string) ($_POST['description'] ?? ''), 300),
             'status'        => ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft',
+            'hidden'        => !empty($_POST['hidden']),
         ];
         if ($input['slug'] === '') {
             $input['slug'] = slugify($input['name']);
@@ -132,11 +133,11 @@ function admin_product_edit(?int $id): void
             $fields = [
                 $input['slug'], $input['name'], $input['price'], $input['regular_price'], $input['stock'], implode(',', $input['categories']),
                 $input['creator'], json_encode($input['images'], JSON_UNESCAPED_SLASHES), $input['short'], $input['body'],
-                $input['title'], $input['description'], $input['status'], $now, $old_urls,
+                $input['title'], $input['description'], $input['status'], $now, $old_urls, (int) $input['hidden'],
             ];
             if ($row) {
                 db()->prepare('UPDATE products SET slug = ?, name = ?, price = ?, regular_price = ?, stock = ?, categories = ?, creator = ?,
-                    images = ?, short = ?, body = ?, title = ?, description = ?, status = ?, updated_at = ?, old_urls = ? WHERE id = ?')
+                    images = ?, short = ?, body = ?, title = ?, description = ?, status = ?, updated_at = ?, old_urls = ?, hidden = ? WHERE id = ?')
                     ->execute([...$fields, $id]);
                 $before = [...(json_decode($row['images'], true) ?: []), ...uploads_in_html($row['body'])];
                 $after  = [...$input['images'], ...uploads_in_html($input['body'])];
@@ -144,7 +145,7 @@ function admin_product_edit(?int $id): void
             } else {
                 db()->exec('UPDATE products SET position = position + 1'); // nouvelle création en tête de la boutique
                 db()->prepare('INSERT INTO products (slug, name, price, regular_price, stock, categories, creator, images, short, body,
-                    title, description, status, updated_at, old_urls, created_at, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)')
+                    title, description, status, updated_at, old_urls, hidden, created_at, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)')
                     ->execute([...$fields, $now]);
                 $id = (int) db()->lastInsertId();
             }
@@ -200,9 +201,9 @@ function admin_product_action(int $id, string $action): void
             $now = date('Y-m-d H:i:s');
             $db->exec('UPDATE products SET position = position + 1');
             $db->prepare('INSERT INTO products (slug, name, price, regular_price, stock, categories, creator, images, short, body, title,
-                description, status, position, created_at, updated_at, old_urls) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'\', \'\', \'draft\', 1, ?, ?, \'\')')
+                description, status, position, created_at, updated_at, old_urls, hidden) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'\', \'\', \'draft\', 1, ?, ?, \'\', ?)')
                 ->execute([$slug, $row['name'] . ' (copie)', $row['price'], $row['regular_price'], $row['stock'], $row['categories'],
-                    $row['creator'], $row['images'], $row['short'], $row['body'], $now, $now]);
+                    $row['creator'], $row['images'], $row['short'], $row['body'], $now, $now, $row['hidden']]);
             $new = (int) $db->lastInsertId();
             admin_flash('ok', 'Copie créée en brouillon : modifiez-la puis publiez-la.');
             redirect('/admin/boutique/' . $new . '/', 303);

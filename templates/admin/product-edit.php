@@ -77,11 +77,13 @@ $fmt = fn (?float $v) => $v === null ? '' : rtrim(rtrim(number_format($v, 2, ','
             <fieldset class="status-choice">
                 <legend class="visually-hidden">Statut</legend>
                 <label><input type="radio" name="status" value="draft"<?= $product['status'] !== 'published' ? ' checked' : '' ?>> Brouillon <small>(invisible)</small></label>
-                <label><input type="radio" name="status" value="published"<?= $product['status'] === 'published' ? ' checked' : '' ?>> En ligne dans la boutique</label>
+                <label><input type="radio" name="status" value="published"<?= $product['status'] === 'published' ? ' checked' : '' ?>> En ligne</label>
             </fieldset>
+            <label class="inline"><input type="checkbox" name="hidden" value="1"<?= !empty($product['hidden']) ? ' checked' : '' ?>> Création cachée</label>
+            <p class="hint">Absente de la boutique et invisible pour Google : seules les personnes qui ont le lien peuvent la voir et la commander (commande personnalisée, test…).</p>
             <button type="submit" class="button button-wide">Enregistrer</button>
 <?php if ($id && $product['status'] === 'published'): ?>
-            <p class="side-links"><a href="/produit/<?= e($product['slug']) ?>/" target="_blank" rel="noopener">Voir dans la boutique ↗</a></p>
+            <p class="side-links"><a href="/produit/<?= e($product['slug']) ?>/" target="_blank" rel="noopener"><?= !empty($product['hidden']) ? 'Ouvrir le lien privé ↗' : 'Voir dans la boutique ↗' ?></a></p>
 <?php endif; ?>
         </section>
 

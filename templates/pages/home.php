@@ -1,8 +1,8 @@
 <?php
 // Accueil : mêmes sections que la page WordPress (bandeaux photo, présentation, créations, services).
 $img = fn (string $name): string => asset('/assets/img/' . $name . '.webp');
-$latest = array_slice(published_products(), 0, 4, true);
-$best = array_filter(array_map('find_product', [
+$latest = array_slice(listed_products(), 0, 4, true);
+$best = array_filter(array_map(fn ($s) => listed_products()[$s] ?? null, [
     'tour-de-glace-cristallisee', 'tour-a-des-station-de-communication-de-colonie-lointaine', 'tour-de-feu-cristallisee', 'pyramide-en-or',
 ]));
 ?>

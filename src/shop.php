@@ -49,7 +49,14 @@ function product_from_row(array $row): array
         'date'          => substr($row['created_at'], 0, 10),
         'updated'       => substr($row['updated_at'], 0, 10),
         'old_urls'      => array_values(array_filter(explode("\n", $row['old_urls']))),
+        'hidden'        => (bool) ($row['hidden'] ?? false),
     ];
+}
+
+/** Créations affichées dans la boutique, l'accueil et le plan du site (hors créations cachées). */
+function listed_products(): array
+{
+    return array_filter(published_products(), fn (array $p) => !$p['hidden']);
 }
 
 /** Créations visibles dans la boutique, dans l'ordre choisi (les plus récentes d'abord par défaut). */
@@ -77,7 +84,7 @@ function find_product(string $slug): ?array
 
 function products_in_category(string $category): array
 {
-    return array_filter(published_products(), fn (array $p) => in_array($category, $p['categories'], true));
+    return array_filter(listed_products(), fn (array $p) => in_array($category, $p['categories'], true));
 }
 
 /** Prix à la française : 1 234,50 € (sans décimales si le prix est rond). */
@@ -121,6 +128,7 @@ function product_page(array $product): array
         'og_type'     => 'product',
         'og_image'    => $product['image'],
         'product'     => $product,
+        'noindex'     => $product['hidden'], // création cachée : ni Google, ni boutique, seulement le lien direct
     ];
 }
 

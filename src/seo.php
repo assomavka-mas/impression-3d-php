@@ -190,7 +190,7 @@ function send_sitemap(): void
                 $extra[] = [category_path($cat), date('Y-m-d'), '0.7'];
             }
         }
-        foreach (published_products() as $product) {
+        foreach (listed_products() as $product) {
             $extra[] = ['/produit/' . $product['slug'] . '/', $product['updated'], '0.8'];
         }
     } catch (Throwable) {
