@@ -6,7 +6,7 @@
 <?php if ($product['creator'] !== '' && $product['creator'] !== 'FiGiKO'): ?>
         <span class="creator">Modèle : <?= e(preg_replace('/^logo\s+/i', '', $product['creator'])) ?></span>
 <?php endif; ?>
-        <span class="price"><?php if ($product['regular_price']): ?><del><?= e(price_fr($product['regular_price'])) ?></del><?php endif; ?><?= e(price_fr($product['price'])) ?></span>
+        <span class="price"><?php if ($product['regular_price']): ?><del><?= e(price_fr($product['regular_price'])) ?></del> <?php endif; ?><?= e(price_fr($product['price'])) ?></span>
 <?php if ($product['stock'] !== 'instock'): ?>
         <span class="stock stock-<?= e($product['stock']) ?>"><?= e(STOCK_LABELS[$product['stock']]) ?></span>
 <?php endif; ?>

@@ -322,6 +322,8 @@
         return new Promise(function (resolve) { pickerResolve = resolve; });
     }
 
+    window.adminPickImages = pickImages; // utilisé par la fiche produit (photos de la création)
+
     function finishPick(images) {
         var resolve = pickerResolve;
         pickerResolve = null;
@@ -543,7 +545,7 @@
     // --- Copie de secours sur l'appareil : tous les champs (si la connexion ou la session est perdue) ---
     var key = form.getAttribute('data-draft-key');
     var draftTimer = null;
-    var skip = ['_csrf', 'id', 'image', 'remove_image', 'body'];
+    var skip = ['_csrf', 'id', 'image', 'remove_image', 'body', 'images[]'];
     function storage() {
         try { return window.localStorage; } catch (e) { return null; }
     }
@@ -553,6 +555,9 @@
             if (!el.name || skip.indexOf(el.name) >= 0) return;
             if (el.type === 'radio') {
                 if (el.checked) fields[el.name] = el.value;
+            } else if (el.type === 'checkbox') {
+                fields[el.name] = fields[el.name] || [];
+                if (el.checked) fields[el.name].push(el.value);
             } else {
                 fields[el.name] = el.value;
             }
@@ -564,6 +569,7 @@
             var els = form.querySelectorAll('[name="' + name + '"]');
             Array.prototype.forEach.call(els, function (el) {
                 if (el.type === 'radio') el.checked = el.value === draft.fields[name];
+                else if (el.type === 'checkbox') el.checked = [].concat(draft.fields[name]).indexOf(el.value) >= 0;
                 else el.value = draft.fields[name];
             });
         });
@@ -614,13 +620,14 @@
 
     // --- Adresse de la page générée à partir du titre (nouvel article) --------------------------
     var slug = form.querySelector('[data-slug]');
+    var titleInput = form.querySelector('[data-title]') || form.elements.h1;
     function slugify(text) {
         return text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/œ/gi, 'oe')
             .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
     }
     if (slug && slug.getAttribute('data-auto')) {
-        form.elements.h1.addEventListener('input', function () {
-            if (slug.getAttribute('data-auto')) slug.value = slugify(form.elements.h1.value);
+        titleInput.addEventListener('input', function () {
+            if (slug.getAttribute('data-auto')) slug.value = slugify(titleInput.value);
         });
         slug.addEventListener('input', function () { slug.removeAttribute('data-auto'); });
     }

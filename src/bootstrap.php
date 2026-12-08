@@ -17,6 +17,7 @@ require __DIR__ . '/content.php';
 require __DIR__ . '/shop.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/admin.php';
+require __DIR__ . '/admin-shop.php';
 
 // Articles : écrits dans l'administration (/admin/), enregistrés en base SQLite.
 // Si la base est inaccessible, le site affiche les articles d'origine (src/posts.php) plutôt qu'une erreur.

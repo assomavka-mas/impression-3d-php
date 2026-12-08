@@ -65,6 +65,13 @@ function admin_dispatch(string $path): void
         return;
     }
 
+    if (str_starts_with($path, '/admin/boutique/')) {
+        if (!admin_shop_dispatch($path)) {
+            admin_not_found();
+        }
+        return;
+    }
+
     match (true) {
         $path === '/admin/'                                                    => admin_posts_list(),
         $path === '/admin/articles/nouveau/'                                   => admin_post_edit(null),
@@ -346,6 +353,7 @@ function admin_post_input(): array
         'status'       => ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft',
         'published_at' => (string) ($_POST['published_at'] ?? ''),
         'body'         => sanitize_html((string) ($_POST['body'] ?? '')),
+        'categories'   => implode(',', array_intersect((array) ($_POST['categories'] ?? []), array_keys(POST_CATEGORIES))),
     ];
     if ($input['slug'] === '') {
         $input['slug'] = slugify($input['h1']);
@@ -365,7 +373,7 @@ function admin_post_edit(?int $id): void
     }
     $post = $row ?? [
         'id' => null, 'slug' => '', 'h1' => '', 'title' => '', 'description' => '', 'excerpt' => '', 'body' => '',
-        'image' => '', 'status' => 'draft', 'published_at' => date('Y-m-d'), 'old_urls' => '',
+        'image' => '', 'status' => 'draft', 'published_at' => date('Y-m-d'), 'old_urls' => '', 'categories' => '',
     ];
     $errors = [];
 
@@ -402,13 +410,13 @@ function admin_post_edit(?int $id): void
             }
             $old_urls = implode("\n", array_unique(array_diff($old_urls, [$post['slug']])));
             $fields = [$post['slug'], $post['h1'], $post['title'], $post['description'], $post['excerpt'], $post['body'],
-                $post['image'], $post['status'], $post['published_at'], date('Y-m-d H:i:s'), $old_urls];
+                $post['image'], $post['status'], $post['published_at'], date('Y-m-d H:i:s'), $old_urls, $post['categories']];
             if ($row) {
                 db()->prepare('UPDATE posts SET slug = ?, h1 = ?, title = ?, description = ?, excerpt = ?, body = ?, image = ?,
-                    status = ?, published_at = ?, updated_at = ?, old_urls = ? WHERE id = ?')->execute([...$fields, $id]);
+                    status = ?, published_at = ?, updated_at = ?, old_urls = ?, categories = ? WHERE id = ?')->execute([...$fields, $id]);
             } else {
-                db()->prepare('INSERT INTO posts (slug, h1, title, description, excerpt, body, image, status, published_at, updated_at, old_urls)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute($fields);
+                db()->prepare('INSERT INTO posts (slug, h1, title, description, excerpt, body, image, status, published_at, updated_at, old_urls, categories)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute($fields);
                 $id = (int) db()->lastInsertId();
             }
             // Images retirées de l'article (couverture remplacée, photo supprimée du texte) et utilisées nulle part ailleurs.

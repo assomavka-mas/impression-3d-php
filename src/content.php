@@ -425,7 +425,8 @@ function uploads_in_html(string $html): array
 function upload_in_use(string $src): bool
 {
     $stmt = db()->prepare('SELECT (SELECT COUNT(*) FROM posts WHERE image = :src OR instr(body, :src) > 0)
-        + (SELECT COUNT(*) FROM gallery WHERE file = :src)');
+        + (SELECT COUNT(*) FROM gallery WHERE file = :src)
+        + (SELECT COUNT(*) FROM products WHERE instr(images, :src) > 0 OR instr(body, :src) > 0 OR instr(short, :src) > 0)');
     $stmt->execute(['src' => $src]);
     return (int) $stmt->fetchColumn() > 0;
 }

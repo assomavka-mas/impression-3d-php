@@ -1,14 +1,14 @@
 /* Administration FiGiKO : interface simple, lisible sur ordinateur et téléphone. */
 :root {
-    --purple: #8224e3;
-    --purple-dark: #6516b8;
+    --purple: #278558;
+    --purple-dark: #1d6b46;
     --teal: #3aa393;
     --text: #2f2a2a;
     --muted: #6f6767;
-    --line: #e3dcea;
-    --bg: #f6f3f9;
+    --line: #dbe7df;
+    --bg: #f4f7f5;
     --card: #fff;
-    --lavender: #efe5fa;
+    --lavender: #e6f4ea;
     --red: #c0392b;
     --radius: 12px;
     color-scheme: light;
@@ -45,15 +45,15 @@ label { display: grid; gap: 4px; font-weight: 600; font-size: .92rem; }
 label small, .hint { font-weight: 400; color: var(--muted); font-size: .88rem; }
 label.inline { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 8px 0; }
 input[type=text], input[type=email], input[type=password], input[type=date], textarea, select {
-    width: 100%; font: inherit; font-weight: 400; padding: 9px 12px; border: 1px solid #cfc5da; border-radius: 8px; background: #fff; color: var(--text);
+    width: 100%; font: inherit; font-weight: 400; padding: 9px 12px; border: 1px solid #c5d6cb; border-radius: 8px; background: #fff; color: var(--text);
 }
-input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible, .editor-area:focus { outline: 3px solid rgba(130, 36, 227, .35); outline-offset: 1px; border-color: var(--purple); }
+input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible, .editor-area:focus { outline: 3px solid rgba(39, 133, 88, .35); outline-offset: 1px; border-color: var(--purple); }
 textarea { resize: vertical; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border: 0; border-radius: 8px; background: var(--purple); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
 .button:hover { background: var(--purple-dark); }
 .button:disabled { opacity: .4; cursor: default; }
 .button-light { background: var(--lavender); color: var(--purple); }
-.button-light:hover { background: #e2d2f6; }
+.button-light:hover { background: #d3eadb; }
 .button-wide { width: 100%; margin-top: 14px; }
 .link-button { border: 0; background: none; padding: 0; font: inherit; color: var(--purple); text-decoration: underline; cursor: pointer; }
 .danger { color: var(--red); }
@@ -147,7 +147,7 @@ details.card label { margin-bottom: 12px; }
 
 /* Galerie */
 .upload-box { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.drop { flex: 1; min-width: 260px; padding: 16px; border: 2px dashed #cfc5da; border-radius: 10px; background: var(--bg); font-weight: 400; }
+.drop { flex: 1; min-width: 260px; padding: 16px; border: 2px dashed #c5d6cb; border-radius: 10px; background: var(--bg); font-weight: 400; }
 .drop strong { font-size: 1rem; }
 .drop span { color: var(--muted); font-size: .88rem; }
 .gallery-admin ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
@@ -177,7 +177,7 @@ details.card label { margin-bottom: 12px; }
 .picker-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 50vh; overflow-y: auto; }
 .picker-grid li { margin: 0; }
 .picker-grid button { display: block; width: 100%; padding: 0; border: 3px solid transparent; border-radius: 8px; overflow: hidden; background: var(--bg); cursor: pointer; }
-.picker-grid button:hover { border-color: #cfc5da; }
+.picker-grid button:hover { border-color: #c5d6cb; }
 .picker-grid .is-selected button { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
 .picker-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .button-preview { margin-top: 8px; }
@@ -192,6 +192,25 @@ details.card label { margin-bottom: 12px; }
 .editor-area .cta { text-align: center; }
 .editor-area .btn { display: inline-block; padding: 10px 24px; border-radius: 30px; background: var(--teal); color: #fff; text-decoration: none; font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
-.chips button { border: 1px solid #cfc5da; background: #fff; border-radius: 20px; padding: 4px 12px; font: inherit; font-size: .85rem; color: var(--purple); cursor: pointer; }
+.chips button { border: 1px solid #c5d6cb; background: #fff; border-radius: 20px; padding: 4px 12px; font: inherit; font-size: .85rem; color: var(--purple); cursor: pointer; }
 .chips button:hover { background: var(--lavender); }
 .editor-area a.btn { cursor: pointer; }
+
+/* Boutique */
+.product-images { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.product-images li { position: relative; margin: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.product-images li:first-child { outline: 3px solid var(--purple); }
+.product-images li:first-child::after { content: "Principale"; position: absolute; top: 6px; left: 6px; background: var(--purple); color: #fff; font-size: .72rem; padding: 1px 8px; border-radius: 20px; }
+.product-images img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.image-tools { display: flex; justify-content: space-between; padding: 4px; gap: 4px; }
+.image-tools button { flex: 1; border: 0; border-radius: 6px; background: #fff; cursor: pointer; font: inherit; padding: 2px; }
+.image-tools button:hover { background: var(--lavender); }
+.image-tools .danger { color: var(--red); }
+.editor-title { margin: 8px 0 10px; }
+.editor-title small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.editor-area-short, .editor-area-short + .editor-source { min-height: 30vh; }
+.checks { border: 0; padding: 0; margin: 0 0 10px; }
+.edit-side .card label + small.hint { display: block; margin: -2px 0 10px; }
+.edit-side .card > label { margin-bottom: 10px; }
+.product-actions-bottom { display: flex; gap: 24px; margin: 8px 0 40px; }
+.product-row .post-row-actions { flex-wrap: wrap; }

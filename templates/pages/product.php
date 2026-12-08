@@ -21,7 +21,7 @@ require ROOT_DIR . '/templates/partials/page-header.php';
             </div>
             <div class="product-info">
                 <h1><?= e($product['name']) ?></h1>
-                <p class="price"><?php if ($product['regular_price']): ?><del><?= e(price_fr($product['regular_price'])) ?></del><?php endif; ?><?= e(price_fr($product['price'])) ?></p>
+                <p class="price"><?php if ($product['regular_price']): ?><del><?= e(price_fr($product['regular_price'])) ?></del> <?php endif; ?><?= e(price_fr($product['price'])) ?></p>
                 <p><span class="stock stock-<?= e($product['stock']) ?>"><?= e(STOCK_LABELS[$product['stock']]) ?></span></p>
 <?php if ($product['short'] !== ''): ?>
                 <div class="product-short"><?= $product['short'] ?></div>
