@@ -1,0 +1,64 @@
+# Mise en ligne automatique de la version de test (dev.figiko.com) par FTP.
+# À chaque push sur la branche de travail, seuls les fichiers modifiés sont envoyés.
+# Les identifiants FTP sont des secrets du dépôt (Settings → Secrets and variables → Actions) :
+# FTP_SERVER, FTP_USERNAME, FTP_PASSWORD. Le compte FTP pointe sur la racine du sous-domaine.
+name: Déploiement test (FTP)
+
+on:
+  push:
+    branches: [claude/clever-ramanujan-kcwng5]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Envoi des fichiers sur dev.figiko.com
+        id: envoi
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./
+          server-dir: ./
+          # Jamais touchés sur le serveur : données du site (base, clés, photos envoyées) et fichiers techniques.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            storage/**
+            public/uploads/**
+            README.md
+
+      # Connexion FTP coupée (arrive parfois chez Hostinger) : une seconde tentative, 30 s plus tard.
+      - name: Attente avant nouvelle tentative
+        if: steps.envoi.outcome == 'failure'
+        run: sleep 30
+
+      - name: Nouvelle tentative d’envoi sur dev.figiko.com
+        if: steps.envoi.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./
+          server-dir: ./
+          # Jamais touchés sur le serveur : données du site (base, clés, photos envoyées) et fichiers techniques.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            storage/**
+            public/uploads/**
+            README.md
