@@ -161,6 +161,11 @@ function dispatch(string $path): void
         admin_dispatch($path);
         return;
     }
+    // Aperçu d'un article envoyé par l'administration commune (admin.figiko.com).
+    if (preg_match('#^/apercu/([a-f0-9]{32})/$#', $path, $m)) {
+        send_preview($m[1]);
+        return;
+    }
 
     $slug = trim($path, '/');
 
@@ -221,4 +226,27 @@ function dispatch(string $path): void
         'description' => "Cette page n'existe pas ou a été déplacée.",
         'noindex'     => true,
     ], 404);
+}
+
+/**
+ * Aperçu préparé par l'administration commune : storage/previews/<jeton>.json, valable une heure.
+ * Le jeton (32 caractères aléatoires) n'est connu que de la personne connectée à l'administration.
+ */
+function send_preview(string $token): void
+{
+    $file = storage_dir('previews') . '/' . $token . '.json';
+    $data = is_file($file) && filemtime($file) > time() - 3600 ? json_decode((string) file_get_contents($file), true) : null;
+    if (!is_array($data) || ($data['type'] ?? '') !== 'post' || !isset($data['slug'], $data['h1'])) {
+        render('404', [
+            'slug'        => 'apercu',
+            'title'       => 'Aperçu expiré | ' . config('brand'),
+            'description' => 'Cet aperçu a expiré : relancez-le depuis l’administration.',
+            'noindex'     => true,
+        ], 404);
+        return;
+    }
+    header('Cache-Control: no-store');
+    $status = (string) ($data['preview'] ?? 'unsaved');
+    unset($data['type'], $data['preview']);
+    render('post', post_page($data['slug'], post_from_row($data)) + ['slug' => $data['slug'], 'noindex' => true, 'preview' => $status]);
 }
