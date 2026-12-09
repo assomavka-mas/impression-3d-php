@@ -10,6 +10,15 @@ return [
     'brand'       => 'FiGiKO',
     'owner'       => 'William Aubert',
     'site_author' => 'Larysa MAS',
+    'site_author_url' => 'https://www.linkedin.com/in/larysa-mas-b5730094/',
+    // Année de lancement (© 2024–<année en cours>) et réseaux sociaux (icônes du pied de page, affichées si renseignées).
+    'since'  => 2024,
+    'social' => [
+        'facebook'  => 'https://www.facebook.com/william.aubert.50/',
+        'instagram' => '',
+        'youtube'   => 'https://www.youtube.com/@FigikoWill',
+        'linkedin'  => 'https://www.linkedin.com/in/aubert-william',
+    ],
     'job'         => 'Créateur, impression 3D',
     'description' => 'FiGiKO, impression 3D près d’Angoulême : objets personnalisés, décors et accessoires pour jeux de figurines, prototypes et réparation d’objets. Boutique et devis sur mesure.',
 
