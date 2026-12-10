@@ -16,10 +16,8 @@ require __DIR__ . '/form.php';
 require __DIR__ . '/content.php';
 require __DIR__ . '/shop.php';
 require __DIR__ . '/db.php';
-require __DIR__ . '/admin.php';
-require __DIR__ . '/admin-shop.php';
 
-// Articles : écrits dans l'administration (/admin/), enregistrés en base SQLite.
+// Articles : écrits dans l'administration commune (admin.figiko.com), enregistrés en base SQLite.
 // Si la base est inaccessible, le site affiche les articles d'origine (src/posts.php) plutôt qu'une erreur.
 try {
     $GLOBALS['posts'] = published_posts();
@@ -47,10 +45,14 @@ foreach ($GLOBALS['posts'] as $post_slug => $post) {
     }
 }
 
-// Anciennes adresses des créations de la boutique.
+// Anciennes adresses des créations de la boutique (sauf si une autre création porte aujourd'hui cette adresse).
 try {
-    foreach (published_products() as $product_slug => $product) {
+    $current_products = published_products();
+    foreach ($current_products as $product_slug => $product) {
         foreach ($product['old_urls'] as $old) {
+            if (isset($current_products[$old])) {
+                continue;
+            }
             $GLOBALS['redirects']['produit/' . $old] ??= '/produit/' . $product_slug . '/';
         }
     }
@@ -157,8 +159,9 @@ function dispatch(string $path): void
         return;
     }
 
+    // L'administration est commune aux sites de William : admin.figiko.com.
     if ($path === '/admin' || str_starts_with($path, '/admin/')) {
-        admin_dispatch($path);
+        redirect(config('admin_url'), 302);
         return;
     }
     // Aperçu d'un article envoyé par l'administration commune (admin.figiko.com).

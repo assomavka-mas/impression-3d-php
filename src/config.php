@@ -6,6 +6,7 @@ return [
     'base_url'        => rtrim(getenv('SITE_URL') ?: 'https://figiko.com', '/'),
     // Seul ce domaine est indexé ; toute autre adresse (sous-domaine de test, ordinateur local) est en « noindex ».
     'production_host' => 'figiko.com',
+    'admin_url'       => 'https://admin.figiko.com/figiko/', // administration commune des sites
     'site_name'   => 'FiGiKO – Objets 3D & créations sur mesure',
     'brand'       => 'FiGiKO',
     'owner'       => 'William Aubert',
