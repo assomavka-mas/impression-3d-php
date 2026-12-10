@@ -294,6 +294,11 @@ hr { border: 0; border-top: 2px solid var(--lavender-border); margin: 2em 0; }
 .hero-small { min-height: clamp(300px, 36vw, 440px); }
 .hero-small h2 { font-size: clamp(1.8rem, 1.1rem + 3vw, 3.4rem); }
 .hero p.hero-lead { font-size: 1.15rem; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+/* Effet parallaxe : la photo reste fixe et le texte défile par-dessus (ordinateur seulement :
+   le fond fixe est mal géré sur iPhone et coûteux sur mobile). */
+@media (min-width: 1025px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hero { background-attachment: fixed; }
+}
 .home-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(20px, 4vw, 48px); align-items: center; }
 .home-intro img { border-radius: 18px; margin: 0 auto; max-height: 420px; width: auto; }
 .section-title { text-align: center; margin: 0 0 1em; }
