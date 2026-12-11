@@ -4,9 +4,8 @@
 # FTP_SERVER, FTP_USERNAME, FTP_PASSWORD. Le compte FTP pointe sur la racine du sous-domaine.
 name: Déploiement test (FTP)
 
+# Le site officiel est en ligne depuis le 11/12/2026 : la version de test n'est plus mise à jour automatiquement.
 on:
-  push:
-    branches: [claude/clever-ramanujan-kcwng5]
   workflow_dispatch:
 
 concurrency:
