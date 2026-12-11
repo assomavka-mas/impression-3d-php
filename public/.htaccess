@@ -5,6 +5,10 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Une seule adresse : https://figiko.com (sans www)
+    RewriteCond %{HTTP_HOST} ^www\.figiko\.com$ [NC]
+    RewriteRule ^ https://figiko.com%{REQUEST_URI} [R=301,L]
+
     # Forcer HTTPS
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https

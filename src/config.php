@@ -28,7 +28,7 @@ return [
     'email'         => getenv('PUBLIC_EMAIL') ?: 'contact@figiko.com',
 
     // Formulaire de contact : destinataire et expéditeur (boîte existante du domaine, exigé par Hostinger).
-    'mail_to'   => getenv('MAIL_TO') ?: 'william.aubert.evo@gmail.com',
+    'mail_to'   => getenv('MAIL_TO') ?: 'contact@figiko.com',   // boîte Hostinger ; les redirections se règlent dans hPanel
     'mail_from' => getenv('MAIL_FROM') ?: 'contact@figiko.com',
 
     'address' => [

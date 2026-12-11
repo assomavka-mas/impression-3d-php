@@ -1,0 +1,87 @@
+# Mise en ligne du SITE OFFICIEL (figiko.com) par FTP : uniquement à la main.
+# GitHub → Actions → « Déploiement SITE OFFICIEL » → Run workflow, puis taper figiko.com pour confirmer.
+# Jamais automatique : un push ne met à jour que la version de test (deploy-dev.yml).
+# Secrets du dépôt : FTP_SERVER, FTP_PROD_USERNAME, FTP_PROD_PASSWORD.
+# Le compte FTP « officiel » pointe sur domains/figiko.com/public_html.
+name: Déploiement SITE OFFICIEL (FTP, manuel)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Tapez figiko.com pour confirmer la mise en ligne du site officiel'
+        required: true
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérification de la confirmation
+        if: github.event.inputs.confirmation != 'figiko.com'
+        run: |
+          echo "Confirmation incorrecte : rien n'est envoyé."
+          exit 1
+
+      # Sécurité : n'envoyer que si le compte FTP ouvre bien le dossier du site FiGiKO.
+      - name: Vérification du dossier FTP de destination
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_PROD_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PROD_PASSWORD }}
+        run: |
+          HOTE="${FTP_SERVER#ftp://}"; HOTE="${HOTE#ftps://}"; HOTE="${HOTE%/}"
+          curl -sS --ssl-reqd --list-only --user "$FTP_USER:$FTP_PASS" "ftp://$HOTE/" > "$RUNNER_TEMP/liste.txt" \
+            || curl -sS --ssl-reqd -k --list-only --user "$FTP_USER:$FTP_PASS" "ftp://$HOTE/" > "$RUNNER_TEMP/liste.txt"
+          sort "$RUNNER_TEMP/liste.txt"
+          { grep -qxE 'wp-config\.php|_ancien-wordpress|src' "$RUNNER_TEMP/liste.txt" || ! grep -qvxE '\.|\.\.|default\.php|index\.html|index\.php|\.htaccess|\.user\.ini' "$RUNNER_TEMP/liste.txt"; } || { echo "Ce dossier ne ressemble pas au site FiGiKO : rien n'est envoyé."; exit 1; }
+          if grep -qxE 'public_html|domains' "$RUNNER_TEMP/liste.txt"; then echo "Dossier parent : rien n'est envoyé."; exit 1; fi
+
+      - uses: actions/checkout@v4
+
+      - name: Envoi des fichiers sur figiko.com
+        id: envoi
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_PROD_USERNAME }}
+          password: ${{ secrets.FTP_PROD_PASSWORD }}
+          protocol: ftps
+          local-dir: ./
+          server-dir: ./
+          # Jamais touchés sur le serveur : données du site (base, clés, photos envoyées) et fichiers techniques.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            storage/**
+            public/uploads/**
+            README.md
+
+      # Connexion FTP coupée (arrive parfois chez Hostinger) : une seconde tentative, 30 s plus tard.
+      - name: Attente avant nouvelle tentative
+        if: steps.envoi.outcome == 'failure'
+        run: sleep 30
+
+      - name: Nouvelle tentative d’envoi sur figiko.com
+        if: steps.envoi.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_PROD_USERNAME }}
+          password: ${{ secrets.FTP_PROD_PASSWORD }}
+          protocol: ftps
+          local-dir: ./
+          server-dir: ./
+          # Jamais touchés sur le serveur : données du site (base, clés, photos envoyées) et fichiers techniques.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            storage/**
+            public/uploads/**
+            README.md

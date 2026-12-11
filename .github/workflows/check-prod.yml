@@ -1,0 +1,38 @@
+# Vérification (lecture seule) du dossier FTP du site officiel : rien n'est envoyé ni supprimé. Dossier : domains/figiko.com/public_html.
+# GitHub → Actions → « Vérifier le dossier du site officiel » → Run workflow (le résultat s'affiche en haut de la page du lancement).
+name: Vérifier le dossier du site officiel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lecture du dossier FTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_PROD_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PROD_PASSWORD }}
+        run: |
+          HOTE="${FTP_SERVER#ftp://}"; HOTE="${HOTE#ftps://}"; HOTE="${HOTE%/}"
+          curl -sS --ssl-reqd --list-only --user "$FTP_USER:$FTP_PASS" "ftp://$HOTE/" > "$RUNNER_TEMP/liste.txt" \
+            || curl -sS --ssl-reqd -k --list-only --user "$FTP_USER:$FTP_PASS" "ftp://$HOTE/" > "$RUNNER_TEMP/liste.txt"
+          sort "$RUNNER_TEMP/liste.txt"
+          echo "::notice title=Contenu du dossier FTP::$(sort "$RUNNER_TEMP/liste.txt" | head -60 | tr '\n' ' ')"
+
+      - name: Le dossier est celui du site (WordPress, nouveau site, ou dossier neuf de Hostinger)
+        run: |
+          { grep -qxE 'wp-config\.php|_ancien-wordpress|src' "$RUNNER_TEMP/liste.txt" || ! grep -qvxE '\.|\.\.|default\.php|index\.html|index\.php|\.htaccess|\.user\.ini' "$RUNNER_TEMP/liste.txt"; }
+
+      - name: Ce n’est pas un dossier parent (public_html, domains)
+        run: |
+          if grep -qxE 'public_html|domains' "$RUNNER_TEMP/liste.txt"; then exit 1; fi
+
+      - name: WordPress encore en place à la racine
+        continue-on-error: true
+        run: grep -qx 'wp-config.php' "$RUNNER_TEMP/liste.txt"
+
+      - name: Ancien WordPress rangé dans _ancien-wordpress
+        continue-on-error: true
+        run: grep -qx '_ancien-wordpress' "$RUNNER_TEMP/liste.txt"
