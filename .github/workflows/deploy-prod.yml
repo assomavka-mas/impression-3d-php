@@ -68,6 +68,8 @@ jobs:
         run: sleep 30
 
       - name: Nouvelle tentative d’envoi sur figiko.com
+        id: envoi2
+        continue-on-error: true
         if: steps.envoi.outcome == 'failure'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -85,3 +87,27 @@ jobs:
             storage/**
             public/uploads/**
             README.md
+
+      # Connexion encore coupée : envoi « obstiné » avec lftp, qui se reconnecte et ne renvoie que les fichiers
+      # manquants ou différents (taille), sans tout recommencer. Mêmes exclusions que ci-dessus.
+      - name: Envoi obstiné (lftp, reprise après coupure)
+        if: steps.envoi.outcome == 'failure' && steps.envoi2.outcome == 'failure'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_PROD_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PROD_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
+          HOTE="${FTP_SERVER#ftp://}"; HOTE="${HOTE#ftps://}"; HOTE="${HOTE%/}"
+          for essai in 1 2 3; do
+            if lftp -u "$FTP_USER,$FTP_PASS" "$HOTE" -e "
+              set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no;
+              set net:max-retries 10; set net:reconnect-interval-base 5; set net:timeout 30;
+              mirror -R --ignore-time --no-perms --parallel=2 --verbose=1 -x '^\\.git' -x '^\\.github/' -x '^storage/' -x '^public/uploads/' -x '^README\\.md$' ./ / ;
+              quit"; then
+              echo "Envoi terminé (essai $essai)."; exit 0
+            fi
+            echo "Essai $essai interrompu, nouvelle tentative dans 20 s…"; sleep 20
+          done
+          exit 1
+
