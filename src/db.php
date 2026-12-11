@@ -57,6 +57,27 @@ function db(): PDO
         4 => function (PDO $pdo) { // création cachée : visible seulement avec le lien direct (commande personnalisée, test)
             $pdo->exec('ALTER TABLE products ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0');
         },
+        5 => function (PDO $pdo) { // titres et descriptions Google (Rank Math) de l'ancien site, seulement si le champ est vide
+            $seo = [
+                'tour-de-feu-cristallisee' => ['', 'Tour de feu cristallisée. Égayez votre espace de jeu avec cette tour à dés de feu, imprimé en 3D avec du filament. Son design élégant évoque des cristaux aux teintes de flammes, alliant fonctionnalité et esthétique. Parfait pour les passionnés de jeux de société, il accompagne votre table de jeu avec une ambiance inégalée.'],
+                'arbaletriers-squelettes-unites-dinfanterie-arbaletriers-squelettes-unites-dinfanterie' => ['Arbalétriers squelettes - unités d\'infanterie Éblouissant – FiGiKO – Objets 3D, Créations sur mesure', ''],
+                'gardes-squelettes-unites-dinfanterie' => ['Gardes Squelettes - Unités d\'infanterie Éblouissant Pack 3D', ''],
+                'grands-faucheurs-squelettes-unites-dinfanterie' => ['Grands Faucheurs Squelettes - Unités d\'infanterie : Un Pack Incroyable !', ''],
+                'groupe-de-commandes-squelettes-unites-dinfanterie' => ['Groupe de commandes Squelettes - Unités d\'infanterie : Créations Sublimes en 3D', ''],
+                'archers-squelettes-unites-dinfanterie' => ['Archers Squelettes - Unités d\'infanterie : Collection incroyable 3D', ''],
+                'guerriers-squelettes-epees-et-boucliers-unites-dinfanterie' => ['Guerriers squelettes épées et boucliers - unités d\'infanterie : expérience incroyable avec FiGiKO', ''],
+                'cavaliers-squelette-unites-de-cavalerie' => ['Cavaliers Squelette - Unités de Cavalerie Énergique - FiGiKO', ''],
+                'azurael-le-sinistre' => ['Azurael le sinistre - FiGiKO – Objets 3D, Créations uniques', ''],
+                'baelor-the-darkened' => ['Baelor, le Prodigieux - FiGiKO – Objets 3D, Créations sur mesure', ''],
+            ];
+            $update = $pdo->prepare("UPDATE products SET
+                title = CASE WHEN title = '' THEN :title ELSE title END,
+                description = CASE WHEN description = '' THEN :description ELSE description END
+                WHERE slug = :slug");
+            foreach ($seo as $slug => [$title, $description]) {
+                $update->execute(['slug' => $slug, 'title' => $title, 'description' => $description]);
+            }
+        },
     ];
     foreach ($migrations as $target => $migrate) {
         if ($version < $target) {
