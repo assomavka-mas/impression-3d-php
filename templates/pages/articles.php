@@ -15,10 +15,10 @@ require ROOT_DIR . '/templates/partials/page-header.php';
             <li><a href="/category/<?= e($cat_slug) ?>/"<?= $category === $cat_slug ? ' aria-current="page"' : '' ?>><?= e($cat_label) ?></a></li>
 <?php endforeach; ?>
         </ul>
-        <ul class="post-grid">
-<?php foreach ($list as $slug => $post): ?>
+        <ul class="post-grid post-grid--featured">
+<?php $i = 0; foreach ($list as $slug => $post): $featured = $i === 0; ?>
             <li><?php require ROOT_DIR . '/templates/partials/post-card.php'; ?></li>
-<?php endforeach; ?>
+<?php $i++; endforeach; ?>
         </ul>
 <?php if (!$category): ?>
 <?php require ROOT_DIR . '/templates/partials/blog-videos.php'; ?>
