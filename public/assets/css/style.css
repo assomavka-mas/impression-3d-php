@@ -283,6 +283,7 @@ hr { border: 0; border-top: 2px solid var(--lavender-border); margin: 2em 0; }
 /* Articles écrits dans l'administration : légendes, galerie, bouton */
 .pic figcaption { margin-top: .4em; font-size: .88rem; text-align: center; color: #8a7d7d; }
 .pic figcaption small { font-size: .85em; opacity: .85; }
+.sans-legende figcaption { display: none; }
 .post-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 1.5em 0; }
 .post-gallery .pic { margin: 0; }
 .post-gallery .pic img { width: 100%; aspect-ratio: 1; object-fit: cover; cursor: zoom-in; }
