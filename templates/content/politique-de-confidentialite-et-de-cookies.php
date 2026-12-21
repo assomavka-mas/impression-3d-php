@@ -4,8 +4,8 @@
 <h2>1. RESPONSABLE DU TRAITEMENT</h2>
 <p>Le responsable du traitement des données est :</p>
 <p>FiGiKO<br>Entrepreneur Individuel</p>
-<p>Nom : [Nom Prénom]<br>Adresse : [Adresse complète]</p>
-<p>Email : <a>contact@figiko.com</a></p>
+<p>Nom : William AUBERT<br>Adresse : 10 les Hauts de Neuillac, 16410 Garat</p>
+<p>Email : <a href="mailto:contact@figiko.com">contact@figiko.com</a></p>
 <h2>2. DONNÉES PERSONNELLES COLLECTÉES</h2>
 <p>FiGiKO peut collecter les catégories de données suivantes :</p>
 <h3>Données d'identification</h3>
@@ -224,7 +224,7 @@
 </li>
 </ul>
 <p>Ces droits peuvent être exercés en envoyant une demande à :</p>
-<p><a>contact@figiko.com</a></p>
+<p><a href="mailto:contact@figiko.com">contact@figiko.com</a></p>
 <p>L'utilisateur dispose également du droit d'introduire une réclamation auprès de la CNIL :</p>
 <p><a href="http://www.cnil.fr">www.cnil.fr</a></p>
 <h2>9. COOKIES</h2>

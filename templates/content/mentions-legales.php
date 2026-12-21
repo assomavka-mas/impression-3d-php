@@ -6,7 +6,7 @@
 <p>Nom et prénom : William AUBERT<br>Statut : Entrepreneur Individuel (EI)<br>Enseigne commerciale : FiGiKO</p>
 <p>Siège social : 10 les Hauts de Neuillac , 16410 GARAT</p>
 <p>Numéro SIRET : 98487475000016</p>
-<p>Contact : <a>contact@figiko.com</a><br>Téléphone : +33 6 26 42 57 69</p>
+<p>Contact : <a href="mailto:contact@figiko.com">contact@figiko.com</a><br>Téléphone : +33 6 26 42 57 69</p>
 <h2>2. HÉBERGEMENT DU SITE</h2>
 <p>Le site est hébergé par :</p>
 <p>Hostinger International Ltd.<br>61 Lordou Vironos Street<br>6023 Larnaca<br>Chypre</p>
@@ -30,7 +30,7 @@
 <li>droit à la limitation du traitement</li>
 <li>droit à la portabilité des données</li>
 </ul>
-<p>Ces droits peuvent être exercés en adressant une demande à :<br><a>contact@figiko.com</a></p>
+<p>Ces droits peuvent être exercés en adressant une demande à :<br><a href="mailto:contact@figiko.com">contact@figiko.com</a></p>
 <p>Les données personnelles sont conservées pendant une durée maximale de <strong>2 ans</strong> à compter du dernier contact ou de la dernière interaction avec l'utilisateur, sauf obligation légale contraire.</p>
 <p>L'utilisateur peut également introduire une réclamation auprès de la CNIL :<br><a href="http://www.cnil.fr">www.cnil.fr</a></p>
 <h2>6. COOKIES</h2>
@@ -52,8 +52,8 @@
 <h2>8. MÉDIATION DE LA CONSOMMATION</h2>
 <p>Conformément aux articles L.616-1 et R.616-1 du Code de la consommation, le client a la possibilité de recourir gratuitement à un médiateur de la consommation en vue de la résolution amiable d'un litige.</p>
 <p>Le médiateur compétent est :</p>
-<p>[Nom du médiateur]<br>[Adresse]<br>[Site web]</p>
-<p>La plateforme européenne de règlement en ligne des litiges est également accessible à l'adresse suivante :<br><a>https://ec.europa.eu/consumers/odr</a></p>
+<p><strong>Société de la Médiation Professionnelle</strong><br>Alteritae, 5 rue Salvaing, 12000 Rodez<br><a href="https://www.mediateur-consommation-smp.fr/" target="_blank" rel="noopener">www.mediateur-consommation-smp.fr</a></p>
+<p>Les conditions et modalités de saisine sont détaillées sur la page <a href="/mediation-de-la-consommation/">Médiation de la consommation</a>.</p>
 <h2>9. DROIT APPLICABLE</h2>
 <p>Les présentes mentions légales sont soumises au droit français.</p>
 <p>En cas de litige et à défaut de résolution amiable, les tribunaux français seront seuls compétents.</p>
