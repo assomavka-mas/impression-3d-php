@@ -25,6 +25,7 @@ require ROOT_DIR . '/templates/partials/page-header.php';
 <?php if ($c['adresse'] !== ''): ?>
         <p><strong><?= $c['point_relais'] !== '' ? 'Point relais ' . e($c['point_relais']) . ' — coordonnées :' : 'Livraison à :' ?></strong> <?= e(trim(($c['prenom'] ?? '') . ' ' . $c['nom'])) ?>, <?= e($c['adresse']) ?><?= ($c['adresse2'] ?? '') !== '' ? ', ' . e($c['adresse2']) : '' ?>, <?= e($c['code_postal']) ?> <?= e($c['ville']) ?></p>
 <?php endif; ?>
-        <p>Une question sur votre commande ? <a href="/contactez-nous/">Écrivez-nous</a> en rappelant le numéro <strong><?= e($c['numero']) ?></strong>.</p>
+        <p class="order-question"><a class="btn btn-outline" href="/contactez-nous/?commande=<?= e(rawurlencode($c['numero'])) ?>&amp;cle=<?= e(commande_cle($c['numero'])) ?>#formulaire">Une question sur cette commande ?</a>
+            <small>Vos coordonnées et le numéro de commande seront déjà remplis.</small></p>
     </div>
 </section>

@@ -101,6 +101,22 @@ function handle_contact_form(array $page): ?array
                     . 'Quantité : 1' . "\n" . 'Livraison ou retrait sur place : ',
             ];
         }
+        // Bouton « Une question sur cette commande ? » de la page de commande : coordonnées et numéro préremplis
+        // (seulement avec la clé secrète du lien de commande, pour ne jamais afficher les données d'un autre client).
+        $numero = (string) ($_GET['commande'] ?? '');
+        if (preg_match('/^FG-\d{4}-\d{4,}$/', $numero) && function_exists('commande_par_numero')
+            && hash_equals(commande_cle($numero), (string) ($_GET['cle'] ?? '')) && ($c = commande_par_numero($numero))) {
+            $state['values'] = [
+                'name'    => trim(($c['prenom'] ?? '') . ' ' . $c['nom']),
+                'email'   => $c['email'],
+                'phone'   => $c['telephone'],
+                'city'    => $c['ville'],
+                'service' => 'suivi',
+                'message' => 'Bonjour, j’ai une question sur ma commande ' . $numero . ' :' . "\n",
+            ];
+            header('Cache-Control: no-store'); // page contenant les coordonnées du client
+            header('X-Robots-Tag: noindex');
+        }
         return $state;
     }
 
@@ -172,6 +188,9 @@ function send_quote_email(array $values): bool
         . "--\nEnvoyé le " . date('d/m/Y à H:i') . ". Répondez directement à cet e-mail pour écrire au client.\n";
 
     $subject = 'FiGiKO – ' . $service . ' – ' . $values['name'];
+    if (preg_match('/\bFG-\d{4}-\d{4,}\b/', $values['message'], $m)) {
+        $subject = 'FiGiKO – Commande ' . $m[0] . ' – ' . $values['name']; // numéro de commande repérable dans la boîte mail
+    }
     $from    = config('mail_from');
 
     $headers = [
