@@ -157,8 +157,12 @@ hr { border: 0; border-top: 2px solid var(--lavender-border); margin: 2em 0; }
 /* ---------- Articles ---------- */
 .post-meta { color: #8a7d7d; font-size: .92rem; margin-top: -.3em; }
 .post-contact { margin: 2em 0; text-align: center; }
-.post-grid { list-style: none; margin: 1em 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
-.post-grid li { margin: 0; }
+.post-grid { list-style: none; margin: 1em 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.post-grid li { margin: 0; display: flex; }
+.post-grid--featured li:first-child { grid-column: 1 / -1; }
+@media (max-width: 900px) { .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .post-grid { grid-template-columns: minmax(0, 1fr); } }
+.post-card { flex: 1; }
 .post-card-link { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: var(--text); background: var(--lavender); border-radius: var(--radius); overflow: hidden; transition: transform .2s, box-shadow .2s; }
 .post-card-link img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .post-card-body { padding: 14px 18px 18px; }
@@ -166,6 +170,12 @@ hr { border: 0; border-top: 2px solid var(--lavender-border); margin: 2em 0; }
 .post-card-body h3 { margin: .3em 0 .4em; font-size: 1.02rem; color: var(--purple); }
 .post-card-body p { margin: 0; font-size: .92rem; }
 .post-card-link:hover, .post-card-link:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 0, 0, .1); }
+@media (min-width: 821px) {
+    .post-card--featured .post-card-link { flex-direction: row; }
+    .post-card--featured .post-card-link img { width: 42%; flex: 0 0 42%; aspect-ratio: auto; height: 100%; align-self: stretch; }
+    .post-card--featured .post-card-body { flex: 1; justify-content: center; padding: 28px 32px; }
+    .post-card--featured h3 { font-size: 1.5rem; }
+}
 .recent-posts { margin-top: 3em; padding-top: 1.5em; border-top: 1px solid var(--lavender-border); }
 .recent-posts h2 { margin-top: 0; }
 
@@ -273,6 +283,7 @@ hr { border: 0; border-top: 2px solid var(--lavender-border); margin: 2em 0; }
 /* Articles écrits dans l'administration : légendes, galerie, bouton */
 .pic figcaption { margin-top: .4em; font-size: .88rem; text-align: center; color: #8a7d7d; }
 .pic figcaption small { font-size: .85em; opacity: .85; }
+.sans-legende figcaption { display: none; }
 .post-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 1.5em 0; }
 .post-gallery .pic { margin: 0; }
 .post-gallery .pic img { width: 100%; aspect-ratio: 1; object-fit: cover; cursor: zoom-in; }
