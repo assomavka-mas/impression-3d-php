@@ -46,10 +46,6 @@ const LIVRAISON_TRANCHES = [1, 3, 10, 20, 30];
 function livraison_config(): array
 {
     $modes = [
-        'retrait' => [
-            'label' => 'Retrait à l’atelier, à Garat (16410)', 'detail' => 'Gratuit, sur rendez-vous une fois votre commande prête.',
-            'actif' => true, 'tarifs' => [0, 0, 0, 0, 0], 'adresse' => false, 'relais' => false, 'produit' => '', 'max' => 1000,
-        ],
         'shop2shop' => [
             'label' => 'Chronopost Shop2Shop — en point relais', 'detail' => 'Livraison dans le point relais Pickup de votre choix, sous 2 à 4 jours après l’expédition.',
             'actif' => true, 'tarifs' => [5.90, 8.50, 13.50, 22.00, null], 'adresse' => true, 'relais' => true, 'produit' => '5E', 'max' => 20,
@@ -57,6 +53,10 @@ function livraison_config(): array
         'chrono18' => [
             'label' => 'Chronopost Chrono 18 — à domicile', 'detail' => 'Livraison à votre adresse le lendemain de l’expédition, avant 18 h.',
             'actif' => true, 'tarifs' => [19.90, 22.50, 25.90, 38.90, 51.90], 'adresse' => true, 'relais' => false, 'produit' => '9C', 'max' => 30,
+        ],
+        'retrait' => [
+            'label' => 'Retrait à l’atelier, à Garat (16410)', 'detail' => 'Gratuit, sur rendez-vous une fois votre commande prête.',
+            'actif' => true, 'tarifs' => [0, 0, 0, 0, 0], 'adresse' => false, 'relais' => false, 'produit' => '', 'max' => 1000,
         ],
     ];
     $reglages = json_decode(reglage('livraison', '{}'), true);
@@ -259,7 +259,8 @@ function handle_checkout(array $page): ?array
     $lignes = panier_lignes();
     $poids = panier_poids($lignes);
     $modes = livraison_modes($poids);
-    $state = ['values' => ['livraison' => array_key_first($modes) ?? ''], 'errors' => [], 'lignes' => $lignes, 'modes' => $modes, 'poids' => $poids];
+    // Aucun mode présélectionné : le client choisit lui-même (évite un « retrait à l'atelier » coché par mégarde).
+    $state = ['values' => ['livraison' => ''], 'errors' => [], 'lignes' => $lignes, 'modes' => $modes, 'poids' => $poids];
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
         return $state;
     }

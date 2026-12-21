@@ -47,7 +47,7 @@ require ROOT_DIR . '/templates/partials/page-header.php';
                 </fieldset>
 
                 <fieldset class="checkout-block">
-                    <legend>Livraison</legend>
+                    <legend>Livraison <small>(choisissez un mode)</small></legend>
                     <div class="delivery-choices"<?= isset($err['livraison']) ? ' aria-describedby="err-livraison"' : '' ?>>
 <?php foreach ($modes as $code => $m): ?>
                         <label class="delivery-choice">
