@@ -35,43 +35,91 @@ function reglage(string $cle, string $defaut = ''): string
     return array_key_exists($cle, $cache) ? (string) $cache[$cle] : $defaut;
 }
 
+/** Tranches de poids des tarifs Chronopost Pro (kg, borne haute incluse). */
+const LIVRAISON_TRANCHES = [1, 3, 10, 20, 30];
+
 /**
- * Modes de livraison proposés. Un mode n'apparaît que s'il est actif ET a un prix (0 = gratuit).
- * Les prix et l'activation se règlent dans l'administration (réglage JSON « livraison »).
+ * Modes de livraison, avec les tarifs clients par tranche de poids (TTC, € — réglés dans l'administration).
+ * produit = code produit Chronopost Pro pour l'import de fichier (5E = Shop2Shop, 9C = Chrono 18).
+ * max = poids maximal accepté par le service (kg).
  */
-function livraison_modes(bool $tous = false): array
+function livraison_config(): array
 {
     $modes = [
         'retrait' => [
             'label' => 'Retrait à l’atelier, à Garat (16410)', 'detail' => 'Gratuit, sur rendez-vous une fois votre commande prête.',
-            'prix' => 0.0, 'actif' => true, 'adresse' => false, 'relais' => false,
+            'actif' => true, 'tarifs' => [0, 0, 0, 0, 0], 'adresse' => false, 'relais' => false, 'produit' => '', 'max' => 1000,
         ],
-        'chrono_domicile' => [
-            'label' => 'Chronopost à domicile', 'detail' => 'Livraison à votre adresse, en France métropolitaine.',
-            'prix' => null, 'actif' => false, 'adresse' => true, 'relais' => false,
+        'shop2shop' => [
+            'label' => 'Chronopost Shop2Shop — en point relais', 'detail' => 'Livraison dans le point relais Pickup de votre choix, sous 2 à 4 jours après l’expédition.',
+            'actif' => true, 'tarifs' => [5.90, 8.50, 13.50, 22.00, null], 'adresse' => true, 'relais' => true, 'produit' => '5E', 'max' => 20,
         ],
-        'chrono_relais' => [
-            'label' => 'Chronopost en point relais', 'detail' => 'Retrait dans un point Chronopost Pickup proche de chez vous (France métropolitaine).',
-            'prix' => null, 'actif' => false, 'adresse' => true, 'relais' => true,
+        'chrono18' => [
+            'label' => 'Chronopost Chrono 18 — à domicile', 'detail' => 'Livraison à votre adresse le lendemain de l’expédition, avant 18 h.',
+            'actif' => true, 'tarifs' => [19.90, 22.50, 25.90, 38.90, 51.90], 'adresse' => true, 'relais' => false, 'produit' => '9C', 'max' => 30,
         ],
     ];
     $reglages = json_decode(reglage('livraison', '{}'), true);
     foreach (is_array($reglages) ? $reglages : [] as $code => $r) {
-        if (isset($modes[$code]) && is_array($r)) {
-            foreach (['label', 'detail'] as $k) {
-                if (isset($r[$k]) && trim((string) $r[$k]) !== '') {
-                    $modes[$code][$k] = trim((string) $r[$k]);
-                }
+        if (!isset($modes[$code]) || !is_array($r)) {
+            continue;
+        }
+        foreach (['label', 'detail'] as $k) {
+            if (isset($r[$k]) && trim((string) $r[$k]) !== '') {
+                $modes[$code][$k] = trim((string) $r[$k]);
             }
-            if (array_key_exists('prix', $r)) {
-                $modes[$code]['prix'] = is_numeric($r['prix']) ? max(0.0, round((float) $r['prix'], 2)) : null;
-            }
-            if (array_key_exists('actif', $r)) {
-                $modes[$code]['actif'] = (bool) $r['actif'];
+        }
+        if (array_key_exists('actif', $r)) {
+            $modes[$code]['actif'] = (bool) $r['actif'];
+        }
+        if (isset($r['tarifs']) && is_array($r['tarifs'])) {
+            foreach (array_keys(LIVRAISON_TRANCHES) as $i) {
+                $v = $r['tarifs'][$i] ?? null;
+                $modes[$code]['tarifs'][$i] = is_numeric($v) ? max(0.0, round((float) $v, 2)) : null;
             }
         }
     }
-    return $tous ? $modes : array_filter($modes, fn (array $m) => $m['actif'] && $m['prix'] !== null);
+    return $modes;
+}
+
+/** Prix d'un mode pour un poids donné, ou null si le service ne prend pas ce poids. */
+function livraison_prix(array $mode, float $poids): ?float
+{
+    if ($poids > $mode['max']) {
+        return null;
+    }
+    foreach (LIVRAISON_TRANCHES as $i => $borne) {
+        if ($poids <= $borne) {
+            return $mode['tarifs'][$i] === null ? null : (float) $mode['tarifs'][$i];
+        }
+    }
+    return null;
+}
+
+/** Modes proposés pour un panier de ce poids (actifs, avec un prix), avec leur 'prix'. */
+function livraison_modes(float $poids): array
+{
+    $modes = [];
+    foreach (livraison_config() as $code => $m) {
+        $prix = livraison_prix($m, $poids);
+        if ($m['actif'] && $prix !== null) {
+            $modes[$code] = $m + ['prix' => $prix];
+        }
+    }
+    return $modes;
+}
+
+/** Poids utilisé pour une création sans poids renseigné (kg). */
+function poids_par_defaut(): float
+{
+    $v = reglage('poids_defaut', '1');
+    return is_numeric($v) && (float) $v > 0 ? (float) $v : 1.0;
+}
+
+/** Poids total du colis (kg) : somme des créations, au minimum 0,1 kg. */
+function panier_poids(array $lignes): float
+{
+    return max(0.1, round(array_sum(array_map(fn ($l) => ($l['poids'] ?? poids_par_defaut()) * $l['qte'], $lignes)), 2));
 }
 
 /** Délai affiché dans le panier et sur la page de commande. */
@@ -152,6 +200,7 @@ function panier_lignes(?array $panier = null): array
             'prix'  => (float) $p['price'],
             'qte'   => $qte,
             'total' => round((float) $p['price'] * $qte, 2),
+            'poids' => $p['poids'] ?? null,
         ];
     }
     return $lignes;
@@ -208,8 +257,9 @@ function commande_numero(): string
 function handle_checkout(array $page): ?array
 {
     $lignes = panier_lignes();
-    $modes = livraison_modes();
-    $state = ['values' => ['livraison' => array_key_first($modes) ?? ''], 'errors' => [], 'lignes' => $lignes, 'modes' => $modes];
+    $poids = panier_poids($lignes);
+    $modes = livraison_modes($poids);
+    $state = ['values' => ['livraison' => array_key_first($modes) ?? ''], 'errors' => [], 'lignes' => $lignes, 'modes' => $modes, 'poids' => $poids];
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
         return $state;
     }
@@ -220,12 +270,15 @@ function handle_checkout(array $page): ?array
 
     $in = fn (string $k) => (string) ($_POST[$k] ?? '');
     $v = [
-        'nom'         => clean_line($in('nom'), 120),
-        'email'       => clean_line($in('email'), 150),
-        'telephone'   => clean_line($in('telephone'), 30),
-        'adresse'     => trim(mb_substr(str_replace("\r\n", "\n", $in('adresse')), 0, 300)),
-        'code_postal' => clean_line($in('code_postal'), 10),
-        'ville'       => clean_line($in('ville'), 100),
+        'prenom'      => clean_line($in('prenom'), 50),
+        'nom'         => clean_line($in('nom'), 50),
+        'email'       => clean_line($in('email'), 80),
+        'telephone'   => clean_line($in('telephone'), 20),
+        'adresse'     => clean_line($in('adresse'), 38),
+        'adresse2'    => clean_line($in('adresse2'), 38),
+        'code_postal' => clean_line($in('code_postal'), 5),
+        'ville'       => clean_line($in('ville'), 50),
+        'relais'      => strtoupper(clean_line($in('relais'), 10)),
         'livraison'   => $in('livraison'),
         'note'        => trim(mb_substr(str_replace("\r\n", "\n", $in('note')), 0, 1000)),
         'cgv'         => $in('cgv') === '1',
@@ -234,14 +287,18 @@ function handle_checkout(array $page): ?array
     $e = [];
     $mode = $modes[$v['livraison']] ?? null;
 
+    if ($v['prenom'] === '') {
+        $e['prenom'] = 'Indiquez votre prénom.';
+    }
     if ($v['nom'] === '') {
-        $e['nom'] = 'Indiquez votre nom et prénom.';
+        $e['nom'] = 'Indiquez votre nom.';
     }
     if (!filter_var($v['email'], FILTER_VALIDATE_EMAIL)) {
         $e['email'] = 'Indiquez une adresse e-mail valide : la confirmation y sera envoyée.';
     }
-    if (!preg_match('/^\+?[0-9 .()-]{9,20}$/', $v['telephone'])) {
-        $e['telephone'] = 'Indiquez un numéro de téléphone (utile au transporteur et pour vous prévenir).';
+    $tel = preg_replace('/[^\d+]/', '', $v['telephone']);
+    if (!preg_match('/^(?:0[1-9]\d{8}|\+33[1-9]\d{8})$/', $tel)) {
+        $e['telephone'] = 'Indiquez un numéro de téléphone français (ex. 06 12 34 56 78) : le transporteur vous préviendra.';
     }
     if (!$mode) {
         $e['livraison'] = 'Choisissez un mode de livraison.';
@@ -255,6 +312,9 @@ function handle_checkout(array $page): ?array
         if ($v['ville'] === '') {
             $e['ville'] = 'Indiquez la ville.';
         }
+        if ($mode['relais'] && !preg_match('/^[A-Z0-9]{4,8}$/', $v['relais'])) {
+            $e['relais'] = 'Indiquez l’identifiant du point relais choisi (ex. 6705U), voir le lien ci-dessus.';
+        }
     }
     if (!$v['cgv']) {
         $e['cgv'] = 'Merci d’accepter les conditions générales de vente.';
@@ -266,17 +326,20 @@ function handle_checkout(array $page): ?array
     }
 
     $sous_total = round(array_sum(array_column($lignes, 'total')), 2);
+    $avec_adresse = $mode['adresse'];
     $now = date('Y-m-d H:i:s');
     $db = db();
     $db->beginTransaction();
     $numero = commande_numero();
-    $db->prepare('INSERT INTO commandes (numero, statut, nom, email, telephone, adresse, code_postal, ville, pays,
-            livraison_code, livraison_label, livraison_prix, lignes, sous_total, total, note, created_at, updated_at)
-        VALUES (?, \'attente_paiement\', ?, ?, ?, ?, ?, ?, \'FR\', ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    $db->prepare('INSERT INTO commandes (numero, statut, prenom, nom, email, telephone, adresse, adresse2, code_postal, ville, pays,
+            livraison_code, livraison_label, livraison_prix, point_relais, poids, lignes, sous_total, total, note, created_at, updated_at)
+        VALUES (?, \'attente_paiement\', ?, ?, ?, ?, ?, ?, ?, ?, \'FR\', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([
-            $numero, $v['nom'], $v['email'], $v['telephone'],
-            $mode['adresse'] ? $v['adresse'] : '', $mode['adresse'] ? $v['code_postal'] : '', $mode['adresse'] ? $v['ville'] : '',
-            $v['livraison'], $mode['label'], $mode['prix'], json_encode($lignes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            $numero, $v['prenom'], $v['nom'], $v['email'], $tel,
+            $avec_adresse ? $v['adresse'] : '', $avec_adresse ? $v['adresse2'] : '',
+            $avec_adresse ? $v['code_postal'] : '', $avec_adresse ? $v['ville'] : '',
+            $v['livraison'], $mode['label'], $mode['prix'], $mode['relais'] ? $v['relais'] : '', $poids,
+            json_encode($lignes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             $sous_total, round($sous_total + $mode['prix'], 2), $v['note'], $now, $now,
         ]);
     $db->commit();

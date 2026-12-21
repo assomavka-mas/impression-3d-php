@@ -36,6 +36,7 @@ function product_from_row(array $row): array
         'slug'          => $row['slug'],
         'name'          => $row['name'],
         'price'         => $row['price'] !== null ? (float) $row['price'] : null,
+        'poids'         => isset($row['poids']) && $row['poids'] !== null ? (float) $row['poids'] : null,
         'regular_price' => $row['regular_price'] !== null ? (float) $row['regular_price'] : null,
         'stock'         => $row['stock'],
         'categories'    => array_values(array_filter(explode(',', $row['categories']))),

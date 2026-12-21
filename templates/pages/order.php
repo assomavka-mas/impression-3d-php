@@ -23,7 +23,7 @@ require ROOT_DIR . '/templates/partials/page-header.php';
         <p class="summary-row"><span><?= e($c['livraison_label']) ?></span> <strong><?= (float) $c['livraison_prix'] > 0 ? e(price_fr((float) $c['livraison_prix'])) : 'Gratuit' ?></strong></p>
         <p class="summary-row summary-total"><span>Total TTC</span> <strong><?= e(price_fr((float) $c['total'])) ?></strong></p>
 <?php if ($c['adresse'] !== ''): ?>
-        <p><strong>Livraison à :</strong> <?= e($c['nom']) ?>, <?= nl2br(e($c['adresse'])) ?>, <?= e($c['code_postal']) ?> <?= e($c['ville']) ?></p>
+        <p><strong><?= $c['point_relais'] !== '' ? 'Point relais ' . e($c['point_relais']) . ' — coordonnées :' : 'Livraison à :' ?></strong> <?= e(trim(($c['prenom'] ?? '') . ' ' . $c['nom'])) ?>, <?= e($c['adresse']) ?><?= ($c['adresse2'] ?? '') !== '' ? ', ' . e($c['adresse2']) : '' ?>, <?= e($c['code_postal']) ?> <?= e($c['ville']) ?></p>
 <?php endif; ?>
         <p>Une question sur votre commande ? <a href="/contactez-nous/">Écrivez-nous</a> en rappelant le numéro <strong><?= e($c['numero']) ?></strong>.</p>
     </div>

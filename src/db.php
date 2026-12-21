@@ -115,6 +115,12 @@ function db(): PDO
                 CREATE INDEX IF NOT EXISTS idx_commandes_statut ON commandes (statut, created_at);
             SQL);
         },
+        7 => function (PDO $pdo) { // Chronopost Pro : poids des créations, prénom / complément d'adresse / poids des commandes
+            $pdo->exec('ALTER TABLE products ADD COLUMN poids REAL');
+            $pdo->exec("ALTER TABLE commandes ADD COLUMN prenom TEXT NOT NULL DEFAULT ''");
+            $pdo->exec("ALTER TABLE commandes ADD COLUMN adresse2 TEXT NOT NULL DEFAULT ''");
+            $pdo->exec('ALTER TABLE commandes ADD COLUMN poids REAL NOT NULL DEFAULT 0');
+        },
     ];
     foreach ($migrations as $target => $migrate) {
         if ($version < $target) {

@@ -20,10 +20,17 @@ require ROOT_DIR . '/templates/partials/page-header.php';
             <div class="checkout-main">
                 <fieldset class="checkout-block">
                     <legend>Vos coordonnées</legend>
-                    <div class="form-field">
-                        <label for="nom">Nom et prénom</label>
-                        <input type="text" id="nom" name="nom" value="<?= e($v['nom'] ?? '') ?>" autocomplete="name" required<?= $field('nom') ?>>
-                        <?= $error('nom') ?>
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="prenom">Prénom</label>
+                            <input type="text" id="prenom" name="prenom" value="<?= e($v['prenom'] ?? '') ?>" maxlength="50" autocomplete="given-name" required<?= $field('prenom') ?>>
+                            <?= $error('prenom') ?>
+                        </div>
+                        <div class="form-field">
+                            <label for="nom">Nom</label>
+                            <input type="text" id="nom" name="nom" value="<?= e($v['nom'] ?? '') ?>" maxlength="50" autocomplete="family-name" required<?= $field('nom') ?>>
+                            <?= $error('nom') ?>
+                        </div>
                     </div>
                     <div class="form-row">
                         <div class="form-field">
@@ -44,18 +51,32 @@ require ROOT_DIR . '/templates/partials/page-header.php';
                     <div class="delivery-choices"<?= isset($err['livraison']) ? ' aria-describedby="err-livraison"' : '' ?>>
 <?php foreach ($modes as $code => $m): ?>
                         <label class="delivery-choice">
-                            <input type="radio" name="livraison" value="<?= e($code) ?>"<?= ($v['livraison'] ?? '') === $code ? ' checked' : '' ?> data-adresse="<?= $m['adresse'] ? '1' : '0' ?>">
+                            <input type="radio" name="livraison" value="<?= e($code) ?>"<?= ($v['livraison'] ?? '') === $code ? ' checked' : '' ?> data-adresse="<?= $m['adresse'] ? '1' : '0' ?>" data-relais="<?= $m['relais'] ? '1' : '0' ?>">
                             <span><strong><?= e($m['label']) ?></strong><small><?= e($m['detail']) ?></small></span>
                             <span class="delivery-price"><?= $m['prix'] > 0 ? e(price_fr($m['prix'])) : 'Gratuit' ?></span>
                         </label>
 <?php endforeach; ?>
                     </div>
                     <?= $error('livraison') ?>
+<?php if (!isset($modes['shop2shop']) || !isset($modes['chrono18'])): ?>
+                    <p class="form-note">Colis estimé à <?= e(number_format($f['poids'], 1, ',', ' ')) ?> kg : certains modes de livraison ne sont pas disponibles pour ce poids. Pour un envoi particulier, <a href="/contactez-nous/">contactez-nous</a>.</p>
+<?php endif; ?>
                     <div class="delivery-address" data-adresse-bloc>
+                        <div class="form-field" data-relais-bloc>
+                            <label for="relais">Point relais Chronopost choisi</label>
+                            <p class="form-note">Trouvez le point relais Pickup le plus pratique sur <a href="https://www.chronopost.fr/expeditionAvanceeSec/ounoustrouver.html" target="_blank" rel="noopener">la carte Chronopost</a>, puis recopiez ici son <strong>identifiant</strong> (ex. 6705U).</p>
+                            <input type="text" id="relais" name="relais" value="<?= e($v['relais'] ?? '') ?>" maxlength="8" autocomplete="off" style="max-width:12em;text-transform:uppercase"<?= $field('relais') ?>>
+                            <?= $error('relais') ?>
+                            <p class="form-note">Votre adresse ci-dessous sert au transporteur pour vous contacter.</p>
+                        </div>
                         <div class="form-field">
                             <label for="adresse">Adresse</label>
-                            <textarea id="adresse" name="adresse" rows="2" autocomplete="street-address"<?= $field('adresse') ?>><?= e($v['adresse'] ?? '') ?></textarea>
+                            <input type="text" id="adresse" name="adresse" value="<?= e($v['adresse'] ?? '') ?>" maxlength="38" autocomplete="address-line1"<?= $field('adresse') ?>>
                             <?= $error('adresse') ?>
+                        </div>
+                        <div class="form-field">
+                            <label for="adresse2">Complément d’adresse <small>(facultatif : bâtiment, étage…)</small></label>
+                            <input type="text" id="adresse2" name="adresse2" value="<?= e($v['adresse2'] ?? '') ?>" maxlength="38" autocomplete="address-line2">
                         </div>
                         <div class="form-row">
                             <div class="form-field">
@@ -116,6 +137,7 @@ require ROOT_DIR . '/templates/partials/page-header.php';
     function maj() {
         var choix = form.querySelector('input[name=livraison]:checked');
         bloc.hidden = !choix || choix.getAttribute('data-adresse') !== '1';
+        form.querySelector('[data-relais-bloc]').hidden = !choix || choix.getAttribute('data-relais') !== '1';
         var p = choix ? prix[choix.value] : null;
         form.querySelector('[data-livraison-prix]').textContent = p === null || p === undefined ? '—' : (p > 0 ? fmt(p) : 'Gratuit');
         form.querySelector('[data-total]').textContent = fmt(sousTotal + (p || 0));
