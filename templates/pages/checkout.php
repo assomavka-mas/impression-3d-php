@@ -64,8 +64,8 @@ require ROOT_DIR . '/templates/partials/page-header.php';
                     <div class="delivery-address" data-adresse-bloc>
                         <div class="form-field" data-relais-bloc>
                             <label for="relais">Point relais Chronopost choisi</label>
-                            <p class="form-note">Trouvez le point relais Pickup le plus pratique sur <a href="https://www.chronopost.fr/expeditionAvanceeSec/ounoustrouver.html" target="_blank" rel="noopener">la carte Chronopost</a>, puis recopiez ici son <strong>identifiant</strong> (ex. 6705U).</p>
-                            <input type="text" id="relais" name="relais" value="<?= e($v['relais'] ?? '') ?>" maxlength="8" autocomplete="off" style="max-width:12em;text-transform:uppercase"<?= $field('relais') ?>>
+                            <p class="form-note">Trouvez le point relais Pickup le plus pratique sur <a href="https://www.chronopost.fr/expeditionAvanceeSec/ounoustrouver.html" target="_blank" rel="noopener">la carte Chronopost</a>, puis recopiez ici son <strong>code</strong> : les petits caractères entre parenthèses à côté de son nom (ex. TABAC DU CENTRE <strong>(937CG)</strong> → 937CG).</p>
+                            <input type="text" id="relais" name="relais" value="<?= e($v['relais'] ?? '') ?>" maxlength="12" autocomplete="off" placeholder="ex. 937CG" style="max-width:12em;text-transform:uppercase"<?= $field('relais') ?>>
                             <?= $error('relais') ?>
                             <p class="form-note">Votre adresse ci-dessous sert au transporteur pour vous contacter.</p>
                         </div>

@@ -279,7 +279,8 @@ function handle_checkout(array $page): ?array
         'adresse2'    => clean_line($in('adresse2'), 38),
         'code_postal' => clean_line($in('code_postal'), 5),
         'ville'       => clean_line($in('ville'), 50),
-        'relais'      => strtoupper(clean_line($in('relais'), 10)),
+        // Identifiant du point relais : on garde lettres et chiffres (un « (937CG) » copié depuis la carte est accepté).
+        'relais'      => substr(preg_replace('/[^A-Z0-9]/', '', strtoupper(clean_line($in('relais'), 30))), 0, 8),
         'livraison'   => $in('livraison'),
         'note'        => trim(mb_substr(str_replace("\r\n", "\n", $in('note')), 0, 1000)),
         'cgv'         => $in('cgv') === '1',
@@ -314,7 +315,7 @@ function handle_checkout(array $page): ?array
             $e['ville'] = 'Indiquez la ville.';
         }
         if ($mode['relais'] && !preg_match('/^[A-Z0-9]{4,8}$/', $v['relais'])) {
-            $e['relais'] = 'Indiquez l’identifiant du point relais choisi (ex. 6705U), voir le lien ci-dessus.';
+            $e['relais'] = 'Indiquez le code du point relais choisi : les 5 caractères entre parenthèses à côté de son nom sur la carte (ex. 937CG).';
         }
     }
     if (!$v['cgv']) {
