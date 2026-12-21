@@ -33,6 +33,11 @@ $is_current = fn (string $href, array $children = []) => $href === $current || i
                 <span class="brand-text visually-hidden">FiGiKO</span>
             </a>
 
+<?php if (panier_visible()): $nb_panier = panier_nombre(); ?>
+            <a class="cart-link" href="/panier/" aria-label="Panier<?= $nb_panier ? ' : ' . $nb_panier . ' article' . ($nb_panier > 1 ? 's' : '') : ' (vide)' ?>">
+                <?= icon('cart') ?><?php if ($nb_panier): ?><span class="cart-count"><?= $nb_panier ?></span><?php endif; ?>
+            </a>
+<?php endif; ?>
             <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-principal">
                 <?= icon('menu') ?><span class="visually-hidden">Menu</span>
             </button>

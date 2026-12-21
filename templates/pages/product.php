@@ -26,6 +26,17 @@ require ROOT_DIR . '/templates/partials/page-header.php';
 <?php if ($product['short'] !== ''): ?>
                 <div class="product-short"><?= $product['short'] ?></div>
 <?php endif; ?>
+<?php if (panier_visible() && $product['stock'] !== 'outofstock' && $product['price']): ?>
+                <form method="post" action="/panier/" class="product-order">
+                    <input type="hidden" name="action" value="ajouter">
+                    <input type="hidden" name="slug" value="<?= e($product['slug']) ?>">
+                    <label class="qty-field"><span class="visually-hidden">Quantité</span>
+                        <input type="number" name="qte" value="1" min="1" max="<?= PANIER_MAX_QTE ?>"></label>
+                    <button type="submit" class="btn">Ajouter au panier</button>
+                    <a class="btn btn-outline" href="/contactez-nous/?produit=<?= e($product['slug']) ?>">Une question ?</a>
+                </form>
+                <p class="note">Fabriqué à la commande dans notre atelier. <?= e(delai_fabrication()) ?> Retrait gratuit possible à Garat, près d’Angoulême.</p>
+<?php else: ?>
                 <div class="product-order">
 <?php if ($product['stock'] === 'outofstock'): ?>
                     <a class="btn" href="/contactez-nous/?produit=<?= e($product['slug']) ?>">Me prévenir / commander à nouveau</a>
@@ -34,6 +45,7 @@ require ROOT_DIR . '/templates/partials/page-header.php';
 <?php endif; ?>
                 </div>
                 <p class="note">Commande par message : vous recevez une confirmation par e-mail avec le délai de fabrication et les frais de livraison avant tout paiement. Retrait possible près d’Angoulême.</p>
+<?php endif; ?>
                 <ul class="product-meta">
 <?php if ($product['categories']): ?>
                     <li><strong>Catégorie :</strong> <?= implode(', ', array_map(fn ($c) => isset(PRODUCT_CATEGORIES[$c]) ? '<a href="' . e(category_path($c)) . '">' . e(PRODUCT_CATEGORIES[$c][0]) . '</a>' : '', $product['categories'])) ?></li>

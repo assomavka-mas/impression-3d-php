@@ -78,6 +78,43 @@ function db(): PDO
                 $update->execute(['slug' => $slug, 'title' => $title, 'description' => $description]);
             }
         },
+        6 => function (PDO $pdo) { // panier et commandes en ligne (paiement Stripe, livraison) + réglages de la boutique
+            $pdo->exec(<<<'SQL'
+                CREATE TABLE IF NOT EXISTS reglages (
+                    cle    TEXT PRIMARY KEY,
+                    valeur TEXT NOT NULL DEFAULT ''
+                );
+                CREATE TABLE IF NOT EXISTS commandes (
+                    id              INTEGER PRIMARY KEY,
+                    numero          TEXT NOT NULL UNIQUE,
+                    statut          TEXT NOT NULL DEFAULT 'attente_paiement'
+                                    CHECK (statut IN ('attente_paiement', 'payee', 'en_preparation', 'expediee', 'retiree', 'annulee')),
+                    nom             TEXT NOT NULL,
+                    email           TEXT NOT NULL,
+                    telephone       TEXT NOT NULL DEFAULT '',
+                    adresse         TEXT NOT NULL DEFAULT '',
+                    code_postal     TEXT NOT NULL DEFAULT '',
+                    ville           TEXT NOT NULL DEFAULT '',
+                    pays            TEXT NOT NULL DEFAULT 'FR',
+                    livraison_code  TEXT NOT NULL,
+                    livraison_label TEXT NOT NULL,
+                    livraison_prix  REAL NOT NULL DEFAULT 0,
+                    point_relais    TEXT NOT NULL DEFAULT '',
+                    lignes          TEXT NOT NULL,
+                    sous_total      REAL NOT NULL,
+                    total           REAL NOT NULL,
+                    note            TEXT NOT NULL DEFAULT '',
+                    paiement_ref    TEXT NOT NULL DEFAULT '',
+                    suivi           TEXT NOT NULL DEFAULT '',
+                    note_interne    TEXT NOT NULL DEFAULT '',
+                    created_at      TEXT NOT NULL,
+                    paid_at         TEXT,
+                    shipped_at      TEXT,
+                    updated_at      TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_commandes_statut ON commandes (statut, created_at);
+            SQL);
+        },
     ];
     foreach ($migrations as $target => $migrate) {
         if ($version < $target) {

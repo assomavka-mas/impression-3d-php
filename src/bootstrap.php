@@ -16,6 +16,7 @@ require __DIR__ . '/form.php';
 require __DIR__ . '/content.php';
 require __DIR__ . '/shop.php';
 require __DIR__ . '/db.php';
+require __DIR__ . '/cart.php';
 
 // Articles : écrits dans l'administration commune (admin.figiko.com), enregistrés en base SQLite.
 // Si la base est inaccessible, le site affiche les articles d'origine (src/posts.php) plutôt qu'une erreur.
@@ -167,6 +168,49 @@ function dispatch(string $path): void
     // Aperçu d'un article envoyé par l'administration commune (admin.figiko.com).
     if (preg_match('#^/apercu/([a-f0-9]{32})/$#', $path, $m)) {
         send_preview($m[1]);
+        return;
+    }
+
+    // Panier et commande (boutique en ligne) : invisibles tant que la boutique n'est pas ouverte,
+    // sauf sur un navigateur d'essai (lien /panier/essai/<jeton>/ donné par l'administration).
+    if (preg_match('#^/panier/essai/([a-f0-9]{32})/$#', $path, $m) && hash_equals(panier_essai_jeton(), $m[1])) {
+        setcookie(PANIER_ESSAI_COOKIE, $m[1], ['expires' => time() + 30 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
+        redirect('/panier/', 303);
+        return;
+    }
+    if (preg_match('#^/(panier|commande)(/|$)#', $path) && panier_visible()) {
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex, nofollow');
+        $base = ['noindex' => true, 'description' => '', 'schema' => []];
+        if ($path === '/panier' || $path === '/commande') {
+            redirect($path . '/', 301);
+        } elseif ($path === '/panier/') {
+            if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+                handle_cart_post();
+                return;
+            }
+            render('cart', $base + ['slug' => 'panier', 'band' => 'Panier', 'title' => 'Votre panier | FiGiKO', 'h1' => 'Votre panier',
+                'lignes' => panier_lignes()]);
+        } elseif ($path === '/commande/') {
+            $page = $base + ['slug' => 'commande', 'band' => 'Commande', 'title' => 'Commande | FiGiKO', 'h1' => 'Votre commande',
+                'crumbs' => [['Panier', '/panier/'], ['Commande', null]]];
+            $page['form'] = handle_checkout($page);
+            if ($page['form'] !== null) {
+                if (!$page['form']['lignes']) {
+                    redirect('/panier/', 303);
+                    return;
+                }
+                render('checkout', $page, http_response_code() ?: 200);
+            }
+        } elseif (preg_match('#^/commande/(FG-\d{4}-\d{4})/$#', $path, $m)
+            && ($commande = commande_par_numero($m[1]))
+            && hash_equals(commande_cle($m[1]), (string) ($_GET['cle'] ?? ''))) {
+            render('order', $base + ['slug' => 'commande/' . $m[1], 'band' => 'Commande ' . $m[1], 'title' => 'Commande ' . $m[1] . ' | FiGiKO',
+                'h1' => 'Commande ' . $m[1], 'crumbs' => [['Commande', null]], 'commande' => $commande]);
+        } else {
+            render('404', ['slug' => trim($path, '/'), 'title' => 'Page introuvable | ' . config('brand'), 'description' => '', 'noindex' => true], 404);
+        }
         return;
     }
 
