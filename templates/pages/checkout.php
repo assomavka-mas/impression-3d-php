@@ -80,7 +80,8 @@ require ROOT_DIR . '/templates/partials/page-header.php';
                         </div>
                         <div class="form-field">
                             <label for="adresse2">Complément d’adresse <small>(facultatif : bâtiment, étage…)</small></label>
-                            <input type="text" id="adresse2" name="adresse2" value="<?= e($v['adresse2'] ?? '') ?>" maxlength="38" autocomplete="address-line2">
+                            <input type="text" id="adresse2" name="adresse2" value="<?= e($v['adresse2'] ?? '') ?>" maxlength="38" autocomplete="address-line2"<?= $field('adresse2') ?>>
+                            <?= $error('adresse2') ?>
                         </div>
                         <div class="form-row">
                             <div class="form-field">

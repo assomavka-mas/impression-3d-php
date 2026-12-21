@@ -336,6 +336,13 @@ function handle_checkout(array $page): ?array
             $e['relais'] = 'Copiez la première ligne du point relais choisi sur la carte : son nom avec le code entre parenthèses, ex. TABAC LE CHASSEIGNE (937CG).';
         }
     }
+    // Chronopost n'accepte que l'alphabet latin (une saisie automatique du navigateur en cyrillique, par ex., rendrait l'étiquette impossible).
+    $champs_latins = ['prenom' => 'Prénom', 'nom' => 'Nom', 'adresse' => 'Adresse', 'adresse2' => 'Complément d’adresse', 'ville' => 'Ville'];
+    foreach ($champs_latins as $k => $libelle) {
+        if (!isset($e[$k]) && ($v[$k] ?? '') !== '' && preg_match('/[^\p{Latin}\p{Common}\p{Inherited}]/u', $v[$k])) {
+            $e[$k] = $libelle . ' : merci d’écrire en lettres latines (alphabet français), comme sur une enveloppe.';
+        }
+    }
     if (!$v['cgv']) {
         $e['cgv'] = 'Merci d’accepter les conditions générales de vente.';
     }
