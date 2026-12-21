@@ -38,7 +38,7 @@ require ROOT_DIR . '/templates/partials/page-header.php';
         <p class="summary-row"><span><?= e($c['livraison_label']) ?></span> <strong><?= (float) $c['livraison_prix'] > 0 ? e(price_fr((float) $c['livraison_prix'])) : 'Gratuit' ?></strong></p>
         <p class="summary-row summary-total"><span>Total TTC</span> <strong><?= e(price_fr((float) $c['total'])) ?></strong></p>
 <?php if ($c['adresse'] !== ''): ?>
-        <p><strong><?= $c['point_relais'] !== '' ? 'Point relais ' . e($c['point_relais']) . ' — coordonnées :' : 'Livraison à :' ?></strong> <?= e(trim(($c['prenom'] ?? '') . ' ' . $c['nom'])) ?>, <?= e($c['adresse']) ?><?= ($c['adresse2'] ?? '') !== '' ? ', ' . e($c['adresse2']) : '' ?>, <?= e($c['code_postal']) ?> <?= e($c['ville']) ?></p>
+        <p><strong><?= $c['point_relais'] !== '' ? 'Point relais Chronopost : ' . e(trim(($c['point_relais_nom'] ?? '') . ' (' . $c['point_relais'] . ')')) . '<br>Vos coordonnées :' : 'Livraison à :' ?></strong> <?= e(trim(($c['prenom'] ?? '') . ' ' . $c['nom'])) ?>, <?= e($c['adresse']) ?><?= ($c['adresse2'] ?? '') !== '' ? ', ' . e($c['adresse2']) : '' ?>, <?= e($c['code_postal']) ?> <?= e($c['ville']) ?></p>
 <?php endif; ?>
         <p class="order-question"><a class="btn btn-outline" href="/contactez-nous/?commande=<?= e(rawurlencode($c['numero'])) ?>&amp;cle=<?= e(commande_cle($c['numero'])) ?>#formulaire">Une question sur cette commande ?</a>
             <small>Vos coordonnées et le numéro de commande seront déjà remplis.</small></p>

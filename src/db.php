@@ -121,6 +121,9 @@ function db(): PDO
             $pdo->exec("ALTER TABLE commandes ADD COLUMN adresse2 TEXT NOT NULL DEFAULT ''");
             $pdo->exec('ALTER TABLE commandes ADD COLUMN poids REAL NOT NULL DEFAULT 0');
         },
+        8 => function (PDO $pdo) { // nom du point relais Chronopost (copié depuis la carte avec son code)
+            $pdo->exec("ALTER TABLE commandes ADD COLUMN point_relais_nom TEXT NOT NULL DEFAULT ''");
+        },
     ];
     foreach ($migrations as $target => $migrate) {
         if ($version < $target) {

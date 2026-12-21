@@ -253,6 +253,24 @@ function commande_numero(): string
     return sprintf('FG-%s-%04d', $annee, $suivant);
 }
 
+/**
+ * Point relais saisi par le client : « TABAC LE CHASSEIGNE (937CG) » → ['937CG', 'TABAC LE CHASSEIGNE'].
+ * Le code seul (« 937CG ») est aussi accepté. Renvoie ['', ''] si aucun code valable n'est trouvé.
+ */
+function relais_analyser(string $saisie): array
+{
+    $saisie = trim($saisie);
+    if (preg_match_all('/\(\s*([A-Za-z0-9]{4,8})\s*\)/', $saisie, $m)) {
+        $code = strtoupper(end($m[1]));
+        $nom = trim(preg_replace('/\s+/', ' ', substr($saisie, 0, (int) strrpos($saisie, '('))), " \t-–—,");
+        return [$code, mb_substr($nom, 0, 80)];
+    }
+    if (preg_match('/^[A-Za-z0-9]{4,8}$/', $saisie)) {
+        return [strtoupper($saisie), ''];
+    }
+    return ['', ''];
+}
+
 /** Formulaire de commande (page /commande/) : renvoie l'état du formulaire, ou null après redirection. */
 function handle_checkout(array $page): ?array
 {
@@ -279,8 +297,7 @@ function handle_checkout(array $page): ?array
         'adresse2'    => clean_line($in('adresse2'), 38),
         'code_postal' => clean_line($in('code_postal'), 5),
         'ville'       => clean_line($in('ville'), 50),
-        // Identifiant du point relais : on garde lettres et chiffres (un « (937CG) » copié depuis la carte est accepté).
-        'relais'      => substr(preg_replace('/[^A-Z0-9]/', '', strtoupper(clean_line($in('relais'), 30))), 0, 8),
+        'relais'      => clean_line($in('relais'), 120), // ligne copiée depuis la carte, ex. « TABAC LE CHASSEIGNE (937CG) »
         'livraison'   => $in('livraison'),
         'note'        => trim(mb_substr(str_replace("\r\n", "\n", $in('note')), 0, 1000)),
         'cgv'         => $in('cgv') === '1',
@@ -314,8 +331,9 @@ function handle_checkout(array $page): ?array
         if ($v['ville'] === '') {
             $e['ville'] = 'Indiquez la ville.';
         }
-        if ($mode['relais'] && !preg_match('/^[A-Z0-9]{4,8}$/', $v['relais'])) {
-            $e['relais'] = 'Indiquez le code du point relais choisi : les 5 caractères entre parenthèses à côté de son nom sur la carte (ex. 937CG).';
+        [$relais_code, $relais_nom] = relais_analyser($v['relais']);
+        if ($mode['relais'] && $relais_code === '') {
+            $e['relais'] = 'Copiez la première ligne du point relais choisi sur la carte : son nom avec le code entre parenthèses, ex. TABAC LE CHASSEIGNE (937CG).';
         }
     }
     if (!$v['cgv']) {
@@ -334,13 +352,13 @@ function handle_checkout(array $page): ?array
     $db->beginTransaction();
     $numero = commande_numero();
     $db->prepare('INSERT INTO commandes (numero, statut, prenom, nom, email, telephone, adresse, adresse2, code_postal, ville, pays,
-            livraison_code, livraison_label, livraison_prix, point_relais, poids, lignes, sous_total, total, note, created_at, updated_at)
-        VALUES (?, \'attente_paiement\', ?, ?, ?, ?, ?, ?, ?, ?, \'FR\', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            livraison_code, livraison_label, livraison_prix, point_relais, point_relais_nom, poids, lignes, sous_total, total, note, created_at, updated_at)
+        VALUES (?, \'attente_paiement\', ?, ?, ?, ?, ?, ?, ?, ?, \'FR\', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         ->execute([
             $numero, $v['prenom'], $v['nom'], $v['email'], $tel,
             $avec_adresse ? $v['adresse'] : '', $avec_adresse ? $v['adresse2'] : '',
             $avec_adresse ? $v['code_postal'] : '', $avec_adresse ? $v['ville'] : '',
-            $v['livraison'], $mode['label'], $mode['prix'], $mode['relais'] ? $v['relais'] : '', $poids,
+            $v['livraison'], $mode['label'], $mode['prix'], $mode['relais'] ? $relais_code : '', $mode['relais'] ? $relais_nom : '', $poids,
             json_encode($lignes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
             $sous_total, round($sous_total + $mode['prix'], 2), $v['note'], $now, $now,
         ]);

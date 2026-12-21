@@ -426,3 +426,8 @@ hr { border: 0; border-top: 2px solid var(--lavender-border); margin: 2em 0; }
 .order-pay { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1em; margin: 1em 0 1.5em; }
 .order-pay small { color: var(--muted, #555); }
 .order-question small { display: block; margin-top: .5em; }
+.relais-steps { margin: .3em 0 .6em; padding-left: 1.3em; }
+.relais-steps li { margin: .25em 0; }
+.relais-exemple { display: inline-block; margin-top: .3em; padding: .2em .6em; border: 1px dashed currentColor; border-radius: 6px; font-weight: 600; }
+.relais-exemple mark { background: transparent; color: #c62828; outline: 2px solid #c62828; outline-offset: 1px; border-radius: 4px; padding: 0 .15em; }
+.relais-adresse-note { margin-top: 1em; }

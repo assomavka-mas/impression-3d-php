@@ -190,7 +190,7 @@ function commande_recap(array $c): string
         . 'Total payé : ' . price_fr((float) $c['total']) . " TTC (TVA non applicable, art. 293 B du CGI)\n";
     $nom = trim(($c['prenom'] ?? '') . ' ' . $c['nom']);
     if ($c['adresse'] !== '') {
-        $txt .= "\n" . ($c['point_relais'] !== '' ? 'Point relais Chronopost : ' . $c['point_relais'] . "\nCoordonnées : " : 'Livraison à : ')
+        $txt .= "\n" . ($c['point_relais'] !== '' ? 'Point relais Chronopost : ' . trim(($c['point_relais_nom'] ?? '') . ' (' . $c['point_relais'] . ')') . "\nCoordonnées : " : 'Livraison à : ')
             . $nom . ', ' . $c['adresse'] . ($c['adresse2'] !== '' ? ', ' . $c['adresse2'] : '') . ', ' . $c['code_postal'] . ' ' . $c['ville'] . "\n";
     }
     return $txt;

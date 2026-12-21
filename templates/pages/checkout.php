@@ -64,10 +64,14 @@ require ROOT_DIR . '/templates/partials/page-header.php';
                     <div class="delivery-address" data-adresse-bloc>
                         <div class="form-field" data-relais-bloc>
                             <label for="relais">Point relais Chronopost choisi</label>
-                            <p class="form-note">Trouvez le point relais Pickup le plus pratique sur <a href="https://www.chronopost.fr/expeditionAvanceeSec/ounoustrouver.html" target="_blank" rel="noopener">la carte Chronopost</a>, puis recopiez ici son <strong>code</strong> : les petits caractères entre parenthèses à côté de son nom (ex. TABAC DU CENTRE <strong>(937CG)</strong> → 937CG).</p>
-                            <input type="text" id="relais" name="relais" value="<?= e($v['relais'] ?? '') ?>" maxlength="12" autocomplete="off" placeholder="ex. 937CG" style="max-width:12em;text-transform:uppercase"<?= $field('relais') ?>>
+                            <ol class="form-note relais-steps">
+                                <li>Ouvrez <a href="https://www.chronopost.fr/expeditionAvanceeSec/ounoustrouver.html" target="_blank" rel="noopener">la carte des points relais Chronopost</a> et cherchez votre ville.</li>
+                                <li>Copiez la <strong>première ligne</strong> du point choisi, son nom avec le code entre parenthèses, et collez-la ici.<br>
+                                    <span class="relais-exemple">TABAC LE CHASSEIGNE <mark>(937CG)</mark></span></li>
+                            </ol>
+                            <input type="text" id="relais" name="relais" value="<?= e($v['relais'] ?? '') ?>" maxlength="120" autocomplete="off" placeholder="ex. TABAC LE CHASSEIGNE (937CG)"<?= $field('relais') ?>>
                             <?= $error('relais') ?>
-                            <p class="form-note">Votre adresse ci-dessous sert au transporteur pour vous contacter.</p>
+                            <p class="form-note relais-adresse-note"><strong>Votre adresse personnelle ci-dessous</strong> (et non celle du point relais) : elle est demandée par Chronopost, qui vous prévient par SMS et e-mail dès que le colis vous attend.</p>
                         </div>
                         <div class="form-field">
                             <label for="adresse">Adresse</label>
@@ -145,7 +149,13 @@ require ROOT_DIR . '/templates/partials/page-header.php';
         form.querySelector('[data-livraison-prix]').textContent = p === null || p === undefined ? '—' : (p > 0 ? fmt(p) : 'Gratuit');
         form.querySelector('[data-total]').textContent = fmt(sousTotal + (p || 0));
     }
-    form.addEventListener('change', maj);
+    form.addEventListener('change', function (ev) {
+        if (ev.target.name === 'livraison') { // le message « Choisissez un mode » disparaît dès qu'un mode est choisi
+            var err = form.querySelector('#err-livraison');
+            if (err) err.hidden = true;
+        }
+        maj();
+    });
     maj();
 })();
 </script>
