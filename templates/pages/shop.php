@@ -19,7 +19,11 @@ require ROOT_DIR . '/templates/partials/page-header.php';
 <?php endforeach; ?>
         </ul>
         <div class="shop-note">
+<?php if (panier_visible()): ?>
+            <p><strong>Comment commander ?</strong> Ajoutez vos créations au panier, choisissez la livraison (Chronopost en point relais ou à domicile, ou retrait gratuit à l’atelier) et payez en ligne en toute sécurité. Tout est fabriqué à la commande. Une idée sur mesure ? <a href="/contactez-nous/">Demandez un devis gratuit</a>.</p>
+<?php else: ?>
             <p><strong>Comment commander ?</strong> Choisissez une création puis cliquez sur « Commander » : vous recevrez une confirmation par e-mail avec le délai et les frais de livraison. Une idée sur mesure ? <a href="/contactez-nous/">Demandez un devis gratuit</a>.</p>
+<?php endif; ?>
         </div>
 <?php if (!$products): ?>
         <p>Aucune création dans cette catégorie pour le moment.</p>
