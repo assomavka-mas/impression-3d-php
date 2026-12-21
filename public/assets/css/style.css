@@ -422,3 +422,7 @@ hr { border: 0; border-top: 2px solid var(--lavender-border); margin: 2em 0; }
     .cart-line { grid-template-columns: 72px minmax(0, 1fr) auto; grid-template-areas: "img name name" "img qty total" "img remove remove"; }
     .cart-img img { width: 72px; height: 72px; }
 }
+
+.order-pay { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1em; margin: 1em 0 1.5em; }
+.order-pay small { color: var(--muted, #555); }
+.order-question small { display: block; margin-top: .5em; }

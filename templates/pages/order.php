@@ -6,13 +6,28 @@ require ROOT_DIR . '/templates/partials/page-header.php';
 <section class="section">
     <div class="container content">
         <h1><?= e($page['h1']) ?></h1>
-<?php if ($c['statut'] === 'attente_paiement'): ?>
-        <p class="note"><strong>Commande enregistrée, en attente de paiement.</strong> Le paiement en ligne sera disponible très prochainement ; en attendant, FiGiKO vous contacte pour finaliser la commande.</p>
+<?php if ($c['statut'] === 'attente_paiement'): $retour = $page['retour'] ?? ''; ?>
+<?php if (str_starts_with($retour, 'cs_')): ?>
+        <p class="note"><strong>Paiement en cours de vérification.</strong> Si vous avez payé, la confirmation arrive dans quelques instants : <a href="<?= e(commande_url($c['numero'])) ?>">actualiser la page</a>. Vous recevrez aussi un e-mail.</p>
+<?php elseif ($retour === 'annule'): ?>
+        <p class="note"><strong>Le paiement n’a pas été effectué.</strong> Votre commande est conservée : vous pouvez la payer ci-dessous quand vous le souhaitez.</p>
+<?php elseif ($retour === 'erreur'): ?>
+        <p class="note"><strong>Le paiement en ligne est momentanément indisponible.</strong> Réessayez dans quelques minutes, ou contactez-nous.</p>
+<?php else: ?>
+        <p class="note"><strong>Commande enregistrée, en attente de paiement.</strong><?= stripe_actif() ? '' : ' Le paiement en ligne sera disponible très prochainement ; en attendant, FiGiKO vous contacte pour finaliser la commande.' ?></p>
+<?php endif; ?>
+<?php if (stripe_actif()): ?>
+        <form method="post" action="<?= e(commande_url($c['numero'])) ?>" class="order-pay">
+            <input type="hidden" name="action" value="payer">
+            <button type="submit" class="btn">Payer <?= e(price_fr((float) $c['total'])) ?> en ligne</button>
+            <small>Paiement sécurisé par Stripe : carte bancaire, Apple Pay, Google Pay…</small>
+        </form>
+<?php endif; ?>
 <?php elseif ($c['statut'] === 'annulee'): ?>
         <p class="note">Cette commande a été annulée.</p>
 <?php else: ?>
-        <p class="cart-added">✓ Merci ! Votre paiement est confirmé. Vous allez recevoir un e-mail de confirmation.</p>
-        <p><strong>Suivi :</strong> <?= e(COMMANDE_STATUTS[$c['statut']] ?? $c['statut']) ?><?= $c['suivi'] !== '' ? ' — n° de suivi ' . e($c['suivi']) : '' ?></p>
+        <p class="cart-added">✓ Merci ! Votre paiement est confirmé. Un e-mail de confirmation vous a été envoyé.</p>
+        <p><strong>Suivi :</strong> <?= e(COMMANDE_STATUTS[$c['statut']] ?? $c['statut']) ?><?= $c['suivi'] !== '' ? ' — n° de suivi Chronopost ' . e($c['suivi']) : '' ?></p>
 <?php endif; ?>
         <h2>Récapitulatif</h2>
         <ul class="summary-lines">

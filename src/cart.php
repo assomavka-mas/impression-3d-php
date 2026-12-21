@@ -344,7 +344,18 @@ function handle_checkout(array $page): ?array
         ]);
     $db->commit();
 
-    // Paiement : branché à l'étape suivante (Stripe Checkout). En attendant, page de confirmation.
+    // Le panier devient une commande : il est vidé (la commande reste payable depuis sa page).
+    panier_ecrire([]);
+    if (stripe_actif()) {
+        try {
+            redirect(stripe_session_paiement(commande_par_numero($numero)), 303); // page de paiement Stripe
+            return null;
+        } catch (RuntimeException $e) {
+            error_log($e->getMessage());
+            redirect(commande_url($numero) . '&paiement=erreur', 303);
+            return null;
+        }
+    }
     redirect('/commande/' . rawurlencode($numero) . '/?cle=' . commande_cle($numero), 303);
     return null;
 }

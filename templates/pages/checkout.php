@@ -121,6 +121,9 @@ require ROOT_DIR . '/templates/partials/page-header.php';
                     <?= $error('cgv') ?>
                 </div>
                 <button type="submit" class="btn btn-wide">Valider et payer</button>
+<?php if (stripe_actif()): ?>
+                <p class="form-note">Vous serez redirigé vers la page de paiement sécurisée Stripe (carte bancaire, Apple Pay, Google Pay…).</p>
+<?php endif; ?>
                 <a class="cart-continue" href="/panier/">← Modifier le panier</a>
             </aside>
         </form>

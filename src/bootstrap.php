@@ -17,6 +17,7 @@ require __DIR__ . '/content.php';
 require __DIR__ . '/shop.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/cart.php';
+require __DIR__ . '/stripe.php';
 
 // Articles : écrits dans l'administration commune (admin.figiko.com), enregistrés en base SQLite.
 // Si la base est inaccessible, le site affiche les articles d'origine (src/posts.php) plutôt qu'une erreur.
@@ -179,6 +180,38 @@ function dispatch(string $path): void
         redirect('/panier/', 303);
         return;
     }
+    // Webhook Stripe (paiement confirmé) : toujours accessible, la signature fait foi.
+    if ($path === '/stripe/webhook/' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        header('Cache-Control: no-store');
+        stripe_webhook();
+        return;
+    }
+    // Page d'une commande existante : accessible même boutique fermée (lien des e-mails), avec la clé secrète.
+    if (preg_match('#^/commande/(FG-\d{4}-\d{4,})/$#', $path, $m)
+        && ($commande = commande_par_numero($m[1]))
+        && hash_equals(commande_cle($m[1]), (string) ($_GET['cle'] ?? ''))) {
+        header('Cache-Control: no-store');
+        header('X-Robots-Tag: noindex, nofollow');
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'payer'
+            && $commande['statut'] === 'attente_paiement' && stripe_actif()) {
+            try {
+                redirect(stripe_session_paiement($commande), 303);
+            } catch (RuntimeException $e) {
+                error_log($e->getMessage());
+                redirect(commande_url($m[1]) . '&paiement=erreur', 303);
+            }
+            return;
+        }
+        $retour = (string) ($_GET['paiement'] ?? '');
+        if (str_starts_with($retour, 'cs_')) {
+            stripe_verifier_retour($commande, $retour);
+            $commande = commande_par_numero($m[1]);
+        }
+        render('order', ['noindex' => true, 'description' => '', 'schema' => [], 'slug' => 'commande/' . $m[1], 'band' => 'Commande ' . $m[1],
+            'title' => 'Commande ' . $m[1] . ' | FiGiKO', 'h1' => 'Commande ' . $m[1], 'crumbs' => [['Commande', null]],
+            'commande' => $commande, 'retour' => $retour]);
+        return;
+    }
     if (preg_match('#^/(panier|commande)(/|$)#', $path) && panier_visible()) {
         header('Cache-Control: no-store');
         header('X-Robots-Tag: noindex, nofollow');
@@ -203,11 +236,6 @@ function dispatch(string $path): void
                 }
                 render('checkout', $page, http_response_code() ?: 200);
             }
-        } elseif (preg_match('#^/commande/(FG-\d{4}-\d{4})/$#', $path, $m)
-            && ($commande = commande_par_numero($m[1]))
-            && hash_equals(commande_cle($m[1]), (string) ($_GET['cle'] ?? ''))) {
-            render('order', $base + ['slug' => 'commande/' . $m[1], 'band' => 'Commande ' . $m[1], 'title' => 'Commande ' . $m[1] . ' | FiGiKO',
-                'h1' => 'Commande ' . $m[1], 'crumbs' => [['Commande', null]], 'commande' => $commande]);
         } else {
             render('404', ['slug' => trim($path, '/'), 'title' => 'Page introuvable | ' . config('brand'), 'description' => '', 'noindex' => true], 404);
         }
